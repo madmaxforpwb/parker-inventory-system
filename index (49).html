@@ -1,0 +1,3037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Parker Window Blinds</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script type="module">
+import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import{getDatabase,ref,onValue,set,get}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
+import{getAuth,signInAnonymously}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+const FB_CFG={apiKey:"AIzaSyCEBzaX2AJrknUeIksPte7D1hIE55ood3I",authDomain:"parker-inventory-system-f184b.firebaseapp.com",databaseURL:"https://parker-inventory-system-f184b-default-rtdb.firebaseio.com",projectId:"parker-inventory-system-f184b",storageBucket:"parker-inventory-system-f184b.firebasestorage.app",messagingSenderId:"367252496103",appId:"1:367252496103:web:314d47a07d8c3499d60c42"};
+try{
+  const app=initializeApp(FB_CFG);
+  const db=getDatabase(app);
+  const auth=getAuth(app);
+  window._fbDb=db;
+  window._fbRef=ref;
+  window._fbSet=set;
+  window._fbGet=get;
+  window._fbOnValue=onValue;
+  window._fbReady=false; // wait for auth
+  signInAnonymously(auth).then(()=>{
+    window._fbReady=true;
+  }).catch(e=>{
+    console.error('Firebase auth failed',e);
+    // fallback: try without auth (open rules)
+    window._fbReady=true;
+  });
+}catch(e){
+  console.error('Firebase init failed',e);
+  window._fbReady=false;
+}
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0a0f1e;--muted:#7a8ba8;--line:#e8edf5;--bg:#f4f7fc;--card:#fff;
+  --blue:#2451eb;--blue-l:#ebf0ff;--blue-d:#1338c0;
+  --green:#0d9e5c;--green-l:#e6f9f0;
+  --red:#e03131;--red-l:#fff0f0;
+  --amber:#e07a00;--amber-l:#fff8eb;
+  --purple:#6b3de8;--purple-l:#f0ebff;
+  --teal:#0891b2;--teal-l:#e0f2fe;
+  --sh:0 1px 3px rgba(10,15,30,.07),0 4px 16px rgba(10,15,30,.07);
+  --sh2:0 4px 6px rgba(10,15,30,.08),0 12px 40px rgba(10,15,30,.12);
+}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);font-size:14px;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-thumb{background:#c8d0df;border-radius:4px}
+.shell{display:flex;height:100vh;overflow:hidden}
+.side{width:228px;background:var(--ink);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.body{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:var(--card);border-bottom:1px solid var(--line);height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;flex-shrink:0}
+.content{flex:1;overflow-y:auto;padding:24px}
+/* SIDEBAR */
+.sl-logo{padding:18px 16px 13px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.07)}
+.sl-mark{width:32px;height:32px;background:linear-gradient(135deg,var(--blue),var(--purple));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.sl-name{color:#fff;font-size:14px;font-weight:700;letter-spacing:-.3px}
+.sl-sub{color:rgba(255,255,255,.28);font-size:9px;font-family:'DM Mono',monospace;margin-top:1px}
+.sl-nav{padding:8px 7px;flex:1}
+.ns{font-size:9px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:rgba(255,255,255,.2);padding:12px 11px 4px}
+.nb{display:flex;align-items:center;gap:8px;width:100%;padding:8px 11px;border:none;background:none;border-radius:8px;color:rgba(255,255,255,.45);font-size:13px;font-weight:500;cursor:pointer;margin-bottom:1px;transition:.15s;text-align:left;font-family:'DM Sans',sans-serif}
+.nb:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.85)}
+.nb.on{background:var(--blue);color:#fff;font-weight:600;box-shadow:0 2px 10px rgba(36,81,235,.35)}
+.ni{font-size:14px;width:17px;text-align:center;flex-shrink:0}
+.nbadge{background:var(--red);color:#fff;border-radius:20px;padding:1px 6px;font-size:10px;font-weight:700;margin-left:auto}
+.sl-user{padding:10px 8px;border-top:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:9px}
+.u-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;cursor:pointer}
+.u-nm{color:rgba(255,255,255,.75);font-size:12px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.u-rl{color:rgba(255,255,255,.28);font-size:10px}
+.btn-out{background:none;border:none;color:rgba(255,255,255,.28);font-size:12px;cursor:pointer;padding:4px;border-radius:5px;transition:.15s}
+.btn-out:hover{color:rgba(255,255,255,.6);background:rgba(255,255,255,.07)}
+/* LOGIN */
+.lw{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#06101f 0%,#0f2350 50%,#0d1f3d 100%);padding:20px;position:relative;overflow:hidden}
+.lw::before{content:'';position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(36,81,235,.12),transparent 70%);top:-150px;right:-150px;pointer-events:none}
+.lw::after{content:'';position:absolute;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(107,61,232,.08),transparent 70%);bottom:-100px;left:-100px;pointer-events:none}
+.lb{background:#fff;border-radius:22px;padding:36px;width:100%;max-width:400px;box-shadow:0 24px 64px rgba(0,0,0,.45);position:relative;z-index:1}
+.lb-logo{text-align:center;margin-bottom:26px}
+.lb-mark{width:52px;height:52px;background:linear-gradient(135deg,var(--blue),var(--purple));border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 10px}
+.lb-name{font-size:21px;font-weight:800;letter-spacing:-.5px}
+.lb-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.rc-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:20px}
+.rc{border:2px solid var(--line);border-radius:12px;padding:12px 13px;cursor:pointer;transition:.15s;background:#fff;text-align:left;font-family:'DM Sans',sans-serif;position:relative}
+.rc:hover{border-color:var(--blue);background:var(--blue-l)}
+.rc.sel{border-color:var(--blue);background:var(--blue-l)}
+.rc.sel::after{content:'✓';position:absolute;top:7px;right:9px;font-size:10px;font-weight:700;color:var(--blue)}
+.rc-ic{font-size:19px;margin-bottom:4px}
+.rc-lb{font-size:12px;font-weight:700}
+.rc-ds{font-size:10px;color:var(--muted);margin-top:1px}
+.pr{display:flex;gap:9px;justify-content:center;margin:12px 0}
+.pd{width:50px;height:58px;border:2px solid var(--line);border-radius:11px;text-align:center;font-size:22px;font-weight:800;font-family:'DM Mono',monospace;outline:none;transition:.15s}
+.pd:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(36,81,235,.1)}
+.lerr{background:var(--red-l);color:var(--red);border:1px solid #fca5a5;border-radius:9px;padding:9px 13px;font-size:12px;font-weight:600;margin-bottom:10px;display:none;text-align:center}
+/* PIN OVERLAY */
+.po{position:fixed;inset:0;background:rgba(6,16,31,.7);z-index:400;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+.pb{background:#fff;border-radius:20px;padding:30px;width:300px;text-align:center;box-shadow:var(--sh2)}
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--line);border-radius:13px;box-shadow:var(--sh)}
+.cp{padding:18px}
+.ch{padding:13px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ct{font-size:13px;font-weight:700;letter-spacing:-.2px}
+/* KPI */
+.kg{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px}
+.kc{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:16px 18px;position:relative;overflow:hidden;box-shadow:var(--sh)}
+.kc::after{content:'';position:absolute;right:-10px;top:-10px;width:64px;height:64px;border-radius:50%;opacity:.07}
+.kc.bl::after{background:var(--blue)}.kc.gr::after{background:var(--green)}.kc.rd::after{background:var(--red)}.kc.pu::after{background:var(--purple)}.kc.am::after{background:var(--amber)}
+.ke{font-size:17px;margin-bottom:7px}
+.kl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:3px}
+.kv{font-size:21px;font-weight:800;letter-spacing:-.5px}
+.ks{font-size:11px;color:var(--muted);margin-top:3px}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s;font-family:'DM Sans',sans-serif;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn-blue{background:var(--blue);color:#fff}.btn-blue:hover{background:var(--blue-d)}
+.btn-green{background:var(--green);color:#fff}.btn-green:hover{background:#087a47}
+.btn-red{background:var(--red);color:#fff}
+.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}.btn-ghost:hover{background:var(--bg);color:var(--ink)}
+.btn-sm{padding:5px 11px;font-size:12px;border-radius:7px}
+.btn-full{width:100%;justify-content:center}
+.btn-xl{padding:12px 20px;font-size:14px;border-radius:10px}
+/* FORMS */
+.fl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);display:block;margin-bottom:4px}
+.fi{width:100%;padding:8px 11px;border:1.5px solid var(--line);border-radius:8px;font-size:14px;color:var(--ink);background:#fff;font-family:'DM Sans',sans-serif;outline:none;transition:.15s}
+.fi:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(36,81,235,.1)}
+.fi.ye{background:#fffbeb;border-color:#f5c842}
+.fi.ye:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(224,122,0,.1)}
+.fg{display:grid;gap:11px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}.sf{grid-column:1/-1}
+/* TABLE */
+.tw{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{background:#f8fafc;padding:9px 13px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);border-bottom:1px solid var(--line);white-space:nowrap}
+tbody td{padding:10px 13px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#fafbfd}
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:700}
+.bg{background:var(--green-l);color:var(--green)}.br{background:var(--red-l);color:var(--red)}
+.ba{background:var(--amber-l);color:var(--amber)}.bb{background:var(--blue-l);color:var(--blue)}
+.bp{background:var(--purple-l);color:var(--purple)}.bt{background:var(--teal-l);color:var(--teal)}
+.st-p{background:#f1f5f9;color:#64748b}.st-ip{background:#fef3c7;color:#d97706}
+.st-r{background:#d1fae5;color:#059669}.st-c{background:#dcfce7;color:#16a34a}.st-x{background:#fee2e2;color:#dc2626}
+/* PROG */
+.prog{height:4px;background:var(--line);border-radius:10px;overflow:hidden}
+.pf{height:100%;border-radius:10px}
+/* FAB GRID */
+.fg2{display:grid;grid-template-columns:repeat(auto-fill,minmax(162px,1fr));gap:11px;margin-bottom:18px}
+.fc{background:var(--card);border:1.5px solid var(--line);border-radius:13px;padding:14px;transition:.2s}
+.fc:hover{box-shadow:var(--sh2);transform:translateY(-1px)}
+.fc.low{border-color:#fca5a5;background:#fffafa}
+.fq{font-size:25px;font-weight:800;letter-spacing:-.5px;line-height:1;margin:4px 0 2px;font-family:'DM Mono',monospace}
+/* MODAL */
+.mo{position:fixed;inset:0;background:rgba(10,15,30,.6);z-index:300;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.mb{background:#fff;border-radius:18px;width:100%;max-width:490px;max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(10,15,30,.25)}
+.mh{padding:18px 20px 0;display:flex;justify-content:space-between;align-items:center}
+.mt{font-size:15px;font-weight:800;letter-spacing:-.3px}
+.mx{background:none;border:none;font-size:17px;cursor:pointer;color:var(--muted);padding:4px 8px;border-radius:6px}
+.mx:hover{background:var(--bg)}
+.mbody{padding:16px 20px 22px}
+/* MATERIAL PICKER */
+.mp-search{width:100%;padding:10px 14px 10px 38px;border:1.5px solid var(--line);border-radius:10px;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:.15s;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' viewBox='0 0 24 24' stroke='%237a8ba8' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") no-repeat 11px center}
+.mp-search:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(36,81,235,.1)}
+.mp-list{display:flex;flex-direction:column;gap:4px;max-height:320px;overflow-y:auto;margin-top:10px;padding-right:2px}
+.mp-item{display:flex;align-items:center;gap:12px;padding:10px 13px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;transition:.15s;background:#fff;text-align:left;width:100%;font-family:'DM Sans',sans-serif}
+.mp-item:hover{border-color:var(--blue);background:var(--blue-l)}
+.mp-item.sel{border-color:var(--blue);background:var(--blue-l)}
+.mp-ic{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.mp-nm{font-size:13px;font-weight:600;color:var(--ink);text-align:left}
+.mp-meta{font-size:11px;color:var(--muted);margin-top:1px}
+.mp-footer{padding:14px 20px;border-top:1px solid var(--line);background:#f8fafc;border-radius:0 0 18px 18px;display:flex;flex-direction:column;gap:10px}
+.mp-formula-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* MOBILE */
+@media(max-width:768px){
+  .shell{flex-direction:column}
+  .side{width:100%;height:auto;flex-direction:row;overflow-x:auto;flex-shrink:0}
+  .sl-logo{padding:12px;border-bottom:none;border-right:1px solid rgba(255,255,255,.07);flex-shrink:0}
+  .sl-nav{display:flex;flex-direction:row;padding:6px 8px;overflow-x:auto;gap:2px;flex:1}
+  .ns{display:none}
+  .nb{flex-direction:column;gap:2px;padding:6px 10px;font-size:10px;white-space:nowrap;border-radius:8px;min-width:56px;align-items:center}
+  .ni{font-size:16px;width:auto}
+  .nbadge{position:absolute;top:2px;right:2px;font-size:8px;padding:0 4px}
+  .sl-user{border-top:none;border-left:1px solid rgba(255,255,255,.07);padding:8px;flex-shrink:0;flex-direction:column;gap:4px;align-items:center;min-width:60px}
+  .u-nm,.u-rl{display:none}
+  .body{overflow:hidden}
+  .topbar{padding:0 14px;height:48px}
+  .content{padding:14px}
+  .kg{grid-template-columns:repeat(2,1fr)}
+  .kg .kc:last-child{grid-column:1/-1}
+  .fg2{grid-template-columns:repeat(2,1fr)}
+  .tw{font-size:12px}
+  thead th,tbody td{padding:8px 10px}
+  .mb{max-width:100%;border-radius:16px 16px 0 0;position:fixed;bottom:0;left:0;right:0;max-height:92vh;margin:0}
+  .mo{align-items:flex-end;padding:0}
+  .mp-list{max-height:240px}
+}
+.chk{width:20px;height:20px;border:2px solid var(--line);border-radius:5px;flex-shrink:0;transition:.15s;position:relative}
+.chk.checked{background:var(--green);border-color:var(--green)}
+.chk.checked::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:800}
+/* TOAST */
+.toasts{position:fixed;top:16px;right:16px;z-index:999;display:flex;flex-direction:column;gap:7px;pointer-events:none}
+.toast{padding:10px 15px;border-radius:10px;font-weight:600;font-size:13px;color:#fff;display:flex;align-items:center;gap:7px;box-shadow:0 4px 20px rgba(0,0,0,.2);animation:tin .2s ease;max-width:280px;pointer-events:all}
+.toast.s{background:var(--green)}.toast.e{background:var(--red)}.toast.i{background:var(--blue)}
+@keyframes tin{from{transform:translateX(28px);opacity:0}}
+/* TABS */
+.itabs{display:flex;gap:4px;margin-bottom:14px;flex-wrap:wrap}
+.itab{padding:6px 14px;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;transition:.15s;border-radius:8px;font-family:'DM Sans',sans-serif}
+.itab.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+/* MISC */
+.sl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:18px 0 9px}
+.empty{text-align:center;padding:44px 20px;color:var(--muted)}
+.empty-ic{font-size:40px;margin-bottom:10px;opacity:.35}
+.alert{padding:10px 14px;border-radius:9px;font-size:13px;margin-bottom:12px;display:flex;gap:8px;align-items:flex-start}
+.aw{background:var(--amber-l);color:#7a3e00;border:1px solid #f5c842}
+.ae{background:var(--red-l);color:#8b1a1a;border:1px solid #fca5a5}
+.ag{background:var(--green-l);color:#064e30;border:1px solid #6ee7b7}
+.mr{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:8px;margin-bottom:4px}
+.mr.ok{background:#f0fdf7}.mr.err{background:#fef2f2}
+.mono{font-family:'DM Mono',monospace}
+/* STOCK ADJ BTNS */
+.adj{display:flex;align-items:center;gap:6px}
+.adj-btn{width:28px;height:28px;border:1.5px solid var(--line);background:#fff;border-radius:7px;font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;transition:.15s;color:var(--ink)}
+.adj-btn:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+.adj-val{font-size:16px;font-weight:800;min-width:44px;text-align:center;font-family:'DM Mono',monospace}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+<div class="lw">
+  <div class="lb">
+    <div class="lb-logo">
+      <div class="lb-mark">🪟</div>
+      <div class="lb-name" id="app-name-login">Parker Window Blinds</div>
+      <div class="lb-sub">Inventory Management System</div>
+    </div>
+
+    <!-- STEP 0: Access Password -->
+    <div id="step-access">
+      <div style="font-size:14px;font-weight:700;margin-bottom:4px;text-align:center">🔐 Restricted Access</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:16px;text-align:center">Internal system — authorised personnel only</div>
+      <div class="lerr" id="access-err" style="display:none">Incorrect password.</div>
+      <div id="lockout-msg" style="display:none;background:#fff0f0;border:1px solid #fca5a5;border-radius:9px;padding:10px 13px;font-size:12px;color:var(--red);font-weight:600;margin-bottom:10px;text-align:center">🔒 Too many attempts. Try again in <span id="lockout-secs">60</span>s.</div>
+      <input class="fi" id="access-pw" type="password" placeholder="Enter access password" style="font-size:15px;margin-bottom:12px;letter-spacing:2px" onkeydown="if(event.key==='Enter')subAccess()"/>
+      <button class="btn btn-blue btn-full btn-xl" onclick="subAccess()">Access System →</button>
+    </div>
+
+    <div id="step-role" style="display:none">
+      <div style="font-size:14px;font-weight:700;margin-bottom:5px">Who are you?</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:16px">Select your role to continue</div>
+      <div class="rc-grid">
+        <button class="rc" onclick="selRole('owner')" id="rc-owner"><div class="rc-ic">👑</div><div class="rc-lb">Owner</div><div class="rc-ds">Full access + dashboard</div></button>
+        <button class="rc" onclick="selRole('manager')" id="rc-manager"><div class="rc-ic">🏢</div><div class="rc-lb">Manager</div><div class="rc-ds">Orders & stock</div></button>
+        <button class="rc" onclick="selRole('staff')" id="rc-staff"><div class="rc-ic">👷</div><div class="rc-lb">Staff</div><div class="rc-ds">Create orders only</div></button>
+        <button class="rc" onclick="selRole('accountant')" id="rc-accountant"><div class="rc-ic">📊</div><div class="rc-lb">Accountant</div><div class="rc-ds">View financials</div></button>
+      </div>
+      <button class="btn btn-blue btn-full btn-xl" onclick="proceedRole()">Continue →</button>
+    </div>
+    <div id="step-pin" style="display:none">
+      <div style="font-size:14px;font-weight:700;margin-bottom:4px">Owner PIN</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:16px">Enter your 4-digit PIN</div>
+      <div class="lerr" id="pin-err">Incorrect PIN. Try again.</div>
+      <div class="pr">
+        <input class="pd" id="p0" maxlength="1" type="password" inputmode="numeric" oninput="pi(0)" onkeydown="pk(event,0)"/>
+        <input class="pd" id="p1" maxlength="1" type="password" inputmode="numeric" oninput="pi(1)" onkeydown="pk(event,1)"/>
+        <input class="pd" id="p2" maxlength="1" type="password" inputmode="numeric" oninput="pi(2)" onkeydown="pk(event,2)"/>
+        <input class="pd" id="p3" maxlength="1" type="password" inputmode="numeric" oninput="pi(3)" onkeydown="pk(event,3)"/>
+      </div>
+      <button class="btn btn-blue btn-full btn-xl" onclick="subPin()">Unlock →</button>
+      <button class="btn btn-ghost btn-full btn-sm" onclick="backRole()" style="margin-top:8px">← Back</button>
+    </div>
+    <div id="step-name" style="display:none">
+      <div style="font-size:14px;font-weight:700;margin-bottom:4px">Your Name</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:14px">Appears on orders & purchases you handle</div>
+      <div class="lerr" id="name-err">Please enter your name.</div>
+      <input class="fi" id="login-name" placeholder="e.g. Ravi Kumar" style="font-size:16px;margin-bottom:12px" onkeydown="if(event.key==='Enter')subName()"/>
+      <button class="btn btn-blue btn-full btn-xl" onclick="subName()">Enter System →</button>
+      <button class="btn btn-ghost btn-full btn-sm" onclick="backRole()" style="margin-top:8px">← Back</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none">
+<div class="shell">
+  <aside class="side">
+    <div class="sl-logo">
+      <div class="sl-mark">🪟</div>
+      <div><div class="sl-name" id="app-name-side">Parker Window Blinds</div><div class="sl-sub">INVENTORY SYSTEM</div></div>
+    </div>
+    <nav class="sl-nav" id="sidenav"></nav>
+    <div class="sl-user">
+      <div class="u-av" id="u-av" onclick="showProfileMenu()" title="Profile"></div>
+      <div style="flex:1;min-width:0"><div class="u-nm" id="u-nm"></div><div class="u-rl" id="u-rl"></div></div>
+      <button class="btn-out" onclick="doLogout()" title="Logout">⏻</button>
+    </div>
+  </aside>
+  <div class="body">
+    <header class="topbar">
+      <div><div style="font-size:15px;font-weight:700;letter-spacing:-.3px" id="tb-t">Dashboard</div><div style="font-size:11px;color:var(--muted);margin-top:1px" id="tb-s"></div></div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div id="tb-act"></div>
+        <span id="sync-badge" onclick="forceSyncRetry()" title="Click to retry sync" style="font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;padding:4px 10px;border-radius:20px;border:1px solid var(--line);transition:.2s">⏳ Connecting…</span>
+        <button class="btn btn-ghost btn-sm" onclick="doExport()">⬇ Export Excel</button>
+      </div>
+    </header>
+    <main class="content" id="content"></main>
+  </div>
+</div>
+</div>
+
+<!-- PIN OVERLAY -->
+<div class="po" id="pin-ov" style="display:none">
+  <div class="pb">
+    <div style="font-size:32px;margin-bottom:10px">🔒</div>
+    <div style="font-size:16px;font-weight:800;margin-bottom:4px">Owner Dashboard</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:18px">Enter PIN to access financial data</div>
+    <div class="lerr" id="ov-err">Incorrect PIN.</div>
+    <div class="pr">
+      <input class="pd" id="op0" maxlength="1" type="password" inputmode="numeric" oninput="opi(0)" onkeydown="opk(event,0)"/>
+      <input class="pd" id="op1" maxlength="1" type="password" inputmode="numeric" oninput="opi(1)" onkeydown="opk(event,1)"/>
+      <input class="pd" id="op2" maxlength="1" type="password" inputmode="numeric" oninput="opi(2)" onkeydown="opk(event,2)"/>
+      <input class="pd" id="op3" maxlength="1" type="password" inputmode="numeric" oninput="opi(3)" onkeydown="opk(event,3)"/>
+    </div>
+    <button class="btn btn-blue btn-full" style="margin-top:6px" onclick="subOvPin()">Unlock</button>
+    <button class="btn btn-ghost btn-full btn-sm" style="margin-top:7px" onclick="cancelOv()">Cancel</button>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="mo" id="modal" style="display:none" onclick="if(event.target===this)closeMo()">
+  <div class="mb"><div class="mh"><div class="mt" id="m-t"></div><button class="mx" onclick="closeMo()">✕</button></div><div class="mbody" id="m-b"></div></div>
+</div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+// ══════════════════════════════════════════
+// DATA & STATE
+// ══════════════════════════════════════════
+const DEF_MATS=[
+  {id:"fab_white",    name:"Fabric – White Sunscreen",  unit:"rolls", qty:0,reorder:0,cost:0,cat:"fabric"},
+  {id:"fab_cream",    name:"Fabric – Cream Sunscreen",  unit:"rolls", qty:0,reorder:0,cost:0,cat:"fabric"},
+  {id:"fab_grey",     name:"Fabric – Grey Sunscreen",   unit:"rolls", qty:0,reorder:0,cost:0,cat:"fabric"},
+  {id:"fab_blackout", name:"Fabric – Blackout Black",   unit:"rolls", qty:0,reorder:0,cost:0,cat:"fabric"},
+  {id:"fab_bkwht",    name:"Fabric – Blackout White",   unit:"rolls", qty:0,reorder:0,cost:0,cat:"fabric"},
+  {id:"fab_zebra",    name:"Fabric – Zebra / Dual",     unit:"rolls", qty:0,reorder:0,cost:0,cat:"fabric"},
+  {id:"alum_pipe",    name:"Aluminium Pipe",            unit:"ft",    qty:0,reorder:0,cost:0,cat:"hardware"},
+  {id:"headrail",     name:"Headrail",                  unit:"ft",    qty:0,reorder:0,cost:0,cat:"hardware"},
+  {id:"bottomrail",   name:"Bottom Rail",               unit:"ft",    qty:0,reorder:0,cost:0,cat:"hardware"},
+  {id:"valance",      name:"Valance / Fascia",          unit:"ft",    qty:0,reorder:0,cost:0,cat:"hardware"},
+  {id:"spring",       name:"Spring Mechanism",          unit:"pcs",   qty:0,reorder:0,cost:0,cat:"hardware"},
+  {id:"chain",        name:"Chain / Cord",              unit:"mtr",   qty:0,reorder:0,cost:0,cat:"hardware"},
+  {id:"cord_lock",    name:"Cord Lock",                 unit:"pcs",   qty:0,reorder:0,cost:0,cat:"hardware"},
+  {id:"bracket",      name:"Brackets (pair)",           unit:"pairs", qty:0,reorder:0,cost:0,cat:"hardware"},
+  {id:"endcap",       name:"End Caps (pair)",           unit:"pairs", qty:0,reorder:0,cost:0,cat:"hardware"},
+  {id:"screw",        name:"Screw Pack",                unit:"packs", qty:0,reorder:0,cost:0,cat:"hardware"},
+  {id:"hem_bar",      name:"Hem Bar",                   unit:"ft",    qty:0,reorder:0,cost:0,cat:"hardware"},
+  {id:"ink_cyan",     name:"Ink – Cyan",                unit:"ml",    qty:0,reorder:0,cost:0,cat:"print"},
+  {id:"ink_magenta",  name:"Ink – Magenta",             unit:"ml",    qty:0,reorder:0,cost:0,cat:"print"},
+  {id:"ink_yellow",   name:"Ink – Yellow",              unit:"ml",    qty:0,reorder:0,cost:0,cat:"print"},
+  {id:"ink_black",    name:"Ink – Black",               unit:"ml",    qty:0,reorder:0,cost:0,cat:"print"},
+  {id:"print_fabric", name:"Print Base Fabric",         unit:"sqft",  qty:0,reorder:0,cost:0,cat:"print"},
+  {id:"coating",      name:"Coating / Primer",          unit:"ml",    qty:0,reorder:0,cost:0,cat:"print"},
+];
+
+const DEF_BT=["Roller Blind – With Pelmet","Roller Blind – Without Pelmet","Roman Blind","Zebra Blind","Venetian Blind","Vertical Blind","Honeycomb Blind","Printed Blind"];
+const FAB_IDS=["fab_white","fab_cream","fab_grey","fab_blackout","fab_bkwht","fab_zebra"];
+const ORD_ST=["Pending","In Production","Ready for Delivery","Completed","Cancelled"];
+const ST_CLS={"Pending":"st-p","In Production":"st-ip","Ready for Delivery":"st-r","Completed":"st-c","Cancelled":"st-x"};
+const ROLE_TABS={owner:['dashboard','order','restock','stock','materials','orders','purchases','clients','cutfab','blocked','settings'],manager:['order','restock','stock','materials','orders','purchases','clients','cutfab'],staff:['order','orders'],accountant:['orders','purchases','dashboard','blocked']};
+const ROLE_COLORS={owner:'#6b3de8',manager:'#2451eb',staff:'#0d9e5c',accountant:'#e07a00'};
+
+function defRec(bts){
+  const base=[
+    {matId:"fab_white",type:"perSqft",value:1.05,isFab:true},
+    {matId:"alum_pipe",type:"perWidth",value:1},
+    {matId:"headrail",type:"perWidth",value:1},
+    {matId:"bottomrail",type:"perWidth",value:1},
+    {matId:"valance",type:"perWidth",value:1},
+    {matId:"spring",type:"perBlind",value:1},
+    {matId:"chain",type:"perHeight",value:1,extra:0.5},
+    {matId:"cord_lock",type:"perBlind",value:1},
+    {matId:"bracket",type:"perBlind",value:2},
+    {matId:"endcap",type:"perBlind",value:1},
+    {matId:"screw",type:"perBlind",value:1},
+    {matId:"hem_bar",type:"perWidth",value:1},
+  ];
+  const r={};(bts||DEF_BT).forEach(t=>r[t]=JSON.parse(JSON.stringify(base)));return r;
+}
+
+// ══════════════════════════════════════════
+// FIREBASE SYNC
+// ══════════════════════════════════════════
+const DB_PATH='blindspro';
+let _fbSaveTimer=null;
+let _fbListening=false;
+let _syncStatus='connecting'; // 'connecting' | 'live' | 'offline'
+let _localSaveTs=0; // timestamp of last local save — suppresses our own Firebase echo
+
+function setSyncBadge(status){
+  _syncStatus=status;
+  const el=document.getElementById('sync-badge');
+  if(!el)return;
+  if(status==='live'){el.textContent='🟢 Synced';el.style.color='var(--green)';el.style.borderColor='#6ee7b7';el.style.background='#f0fdf7';}
+  else if(status==='saving'){el.textContent='🔄 Saving…';el.style.color='var(--amber)';el.style.borderColor='#fde68a';el.style.background='#fffbeb';}
+  else if(status==='offline'){el.textContent='🔴 Offline — tap to retry';el.style.color='var(--red)';el.style.borderColor='#fca5a5';el.style.background='#fff0f0';}
+  else{el.textContent='⏳ Connecting…';el.style.color='var(--muted)';el.style.borderColor='var(--line)';el.style.background='';}
+}
+
+function forceSyncRetry(){
+  if(_syncStatus==='live'){toast('Already synced 🟢');return;}
+  setSyncBadge('connecting');
+  _fbListening=false;
+  _fbPollCount=0;
+  initFbWhenReady();
+  toast('Retrying connection…');
+}
+
+function applyMigrations(d){
+  if(!d.mats) d.mats=JSON.parse(JSON.stringify(DEF_MATS));
+  if(!d.rec)  d.rec=defRec();
+  if(!d.orders)  d.orders=[];
+  if(!d.stocks)  d.stocks=[];
+  if(!d.bts)     d.bts=[...DEF_BT];
+  d.appName='Parker Window Blinds'; // hardcoded — never changeable
+  d.pin='4062';                      // hardcoded — never changeable
+  if(!d.clients) d.clients=[];
+  if(!d.cutFab)  d.cutFab=[];
+  DEF_MATS.forEach(dm=>{if(!d.mats.find(m=>m.id===dm.id))d.mats.push({...dm});});
+  if(d.bts.includes('Roller Blind')){
+    const idx=d.bts.indexOf('Roller Blind');
+    d.bts.splice(idx,1,'Roller Blind – With Pelmet','Roller Blind – Without Pelmet');
+    if(d.rec['Roller Blind']){
+      if(!d.rec['Roller Blind – With Pelmet']) d.rec['Roller Blind – With Pelmet']=JSON.parse(JSON.stringify(d.rec['Roller Blind']));
+      if(!d.rec['Roller Blind – Without Pelmet']) d.rec['Roller Blind – Without Pelmet']=JSON.parse(JSON.stringify(d.rec['Roller Blind']));
+      delete d.rec['Roller Blind'];
+    }
+  }
+  // Deduplicate bts — prevent any type appearing twice
+  d.bts=[...new Set(d.bts)];
+  d.mats=d.mats.map(m=>m.cat==='fabric'&&m.unit==='sqft'?{...m,unit:'rolls'}:m);
+  if(!d.bts.includes('Printed Blind'))d.bts.push('Printed Blind');
+  const baseRec=[
+    {matId:"fab_white",type:"perSqft",value:1.05,isFab:true},
+    {matId:"alum_pipe",type:"perWidth",value:1},
+    {matId:"headrail",type:"perWidth",value:1},
+    {matId:"bottomrail",type:"perWidth",value:1},
+    {matId:"spring",type:"perBlind",value:1},
+    {matId:"bracket",type:"perBlind",value:2},
+    {matId:"screw",type:"perBlind",value:1},
+  ];
+  d.bts.forEach(bt=>{if(!d.rec[bt])d.rec[bt]=JSON.parse(JSON.stringify(baseRec));});
+  return d;
+}
+
+function loadS(){
+  try{
+    const raw={
+      mats:    JSON.parse(localStorage.getItem('bp_m'))||JSON.parse(JSON.stringify(DEF_MATS)),
+      rec:     JSON.parse(localStorage.getItem('bp_r'))||defRec(),
+      orders:  JSON.parse(localStorage.getItem('bp_o'))||[],
+      stocks:  JSON.parse(localStorage.getItem('bp_s'))||[],
+      pin:     '4062',
+      bts:     JSON.parse(localStorage.getItem('bp_bts'))||[...DEF_BT],
+      appName: 'Parker Window Blinds',
+      clients: JSON.parse(localStorage.getItem('bp_clients'))||[],
+      cutFab:  JSON.parse(localStorage.getItem('bp_cutfab'))||[],
+    };
+    return applyMigrations(raw);
+  }catch(e){
+    return applyMigrations({});
+  }
+}
+
+// Debounced Firebase save — batches rapid changes into one write
+function saveS(){
+  _localSaveTs=Date.now();
+  localStorage.setItem('bp_m',JSON.stringify(S.mats));
+  localStorage.setItem('bp_r',JSON.stringify(S.rec));
+  localStorage.setItem('bp_o',JSON.stringify(S.orders));
+  localStorage.setItem('bp_s',JSON.stringify(S.stocks));
+  localStorage.setItem('bp_bts',JSON.stringify(S.bts));
+  localStorage.setItem('bp_clients',JSON.stringify(S.clients||[]));
+  localStorage.setItem('bp_cutfab',JSON.stringify(S.cutFab||[]));
+  // Firebase write (debounced 400ms)
+  clearTimeout(_fbSaveTimer);
+  setSyncBadge('saving');
+  _fbSaveTimer=setTimeout(()=>{
+    if(!window._fbReady){setSyncBadge('offline');return;}
+    const payload={
+      mats:S.mats,rec:S.rec,orders:S.orders,stocks:S.stocks,
+      bts:S.bts,
+      clients:S.clients||[],cutFab:S.cutFab||[],
+      _ts:Date.now()
+    };
+    window._fbSet(window._fbRef(window._fbDb,DB_PATH),payload)
+      .then(()=>setSyncBadge('live'))
+      .catch(()=>setSyncBadge('offline'));
+  },400);
+}
+
+function startFirebaseListener(){
+  if(_fbListening)return;
+  _fbListening=true;
+  const r=window._fbRef(window._fbDb,DB_PATH);
+  window._fbOnValue(r,snap=>{
+    const data=snap.val();
+    if(!data){
+      // First time — push local data to Firebase
+      saveS();
+      setSyncBadge('live');
+      return;
+    }
+    // Merge: Firebase is source of truth, but keep local pin safe
+    const merged=applyMigrations({...data});
+    // Only update S if data changed (avoid re-render loops)
+    const remoteStr=JSON.stringify({m:merged.mats,r:merged.rec,o:merged.orders,s:merged.stocks,b:merged.bts,c:merged.clients,cf:merged.cutFab});
+    const localStr=JSON.stringify({m:S.mats,r:S.rec,o:S.orders,s:S.stocks,b:S.bts,c:S.clients,cf:S.cutFab});
+    // Only update S if data actually came from another device
+    // Suppress echo: if WE saved within last 3s, this is our own write bouncing back — skip re-render
+    const isOurEcho=(Date.now()-_localSaveTs)<3000;
+    if(remoteStr!==localStr){
+      if(isOurEcho){
+        // Our own write echoed back — Firebase has our data, just mark synced
+        setSyncBadge('live');
+        return;
+      }
+      S.mats=merged.mats;S.rec=merged.rec;S.orders=merged.orders;
+      S.stocks=merged.stocks;S.bts=merged.bts;S.clients=merged.clients;
+      S.cutFab=merged.cutFab;
+      // Always keep hardcoded values
+      S.appName='Parker Window Blinds';S.pin='4062';
+      localStorage.setItem('bp_m',JSON.stringify(S.mats));
+      localStorage.setItem('bp_r',JSON.stringify(S.rec));
+      localStorage.setItem('bp_o',JSON.stringify(S.orders));
+      localStorage.setItem('bp_s',JSON.stringify(S.stocks));
+      localStorage.setItem('bp_bts',JSON.stringify(S.bts));
+      localStorage.setItem('bp_clients',JSON.stringify(S.clients));
+      localStorage.setItem('bp_cutfab',JSON.stringify(S.cutFab));
+      syncAppName();
+      rPage();
+      showSyncToast();
+    }
+    setSyncBadge('live');
+  },err=>{
+    console.warn('Firebase error',err);
+    setSyncBadge('offline');
+  });
+}
+
+let _lastSyncToast=0;
+function showSyncToast(){
+  if(Date.now()-_lastSyncToast<3000)return;
+  _lastSyncToast=Date.now();
+  toast('🔄 Data updated from another device');
+}
+
+// Boot: load from localStorage first (instant), then connect Firebase via polling
+let S=loadS();
+let CU={role:null,name:null,pinOk:false};
+let TAB='order';
+let selR=null;
+let ovCb=null;
+let recT='';
+
+// Poll until Firebase SDK module has loaded (handles async module timing)
+let _fbPollCount=0;
+function initFbWhenReady(){
+  if(window._fbReady===true){
+    startFirebaseListener();
+  } else if(window._fbReady===false){
+    setSyncBadge('offline'); // init failed
+  } else if(_fbPollCount<40){ // poll up to 4 seconds
+    _fbPollCount++;
+    setTimeout(initFbWhenReady,100);
+  } else {
+    setSyncBadge('offline');
+  }
+}
+initFbWhenReady();
+
+// ══════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════
+const r2=n=>Math.round(n*100)/100;
+const cur=v=>'₹'+(+v).toLocaleString('en-IN',{maximumFractionDigits:0});
+const gm=id=>S.mats.find(m=>m.id===id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const td=()=>new Date().toLocaleDateString('en-IN');
+const tn=()=>new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+const canSee=t=>(ROLE_TABS[CU.role]||[]).includes(t);
+const showFin=()=>CU.pinOk||CU.role==='owner';
+
+function calcMats(bt,fab,w,h,qty){
+  const rec=S.rec[bt]||S.rec[S.bts[0]]||[];
+  const out={};
+  rec.forEach(r=>{
+    const mid=r.isFab?fab:r.matId;
+    if(FAB_IDS.includes(r.matId)&&!r.isFab)return;
+    let n=0;
+    if(r.type==='perSqft')   n=w*h*r.value*qty;
+    if(r.type==='perWidth')  n=w*r.value*qty;
+    if(r.type==='perHeight') n=(h+(r.extra||0))*r.value*qty;
+    if(r.type==='perBlind')  n=r.value*qty;
+    if(n>0) out[mid]=r2((out[mid]||0)+n);
+  });
+  return out;
+}
+
+function mSt(m){
+  if(m.qty<=0&&m.reorder>0)return{cls:'br',label:'Out of Stock',col:'var(--red)',pct:0};
+  if(m.reorder>0&&m.qty<=m.reorder)return{cls:'ba',label:'Reorder Now',col:'var(--amber)',pct:Math.min(100,r2(m.qty/m.reorder*40))};
+  return{cls:'bg',label:'In Stock',col:'var(--green)',pct:m.reorder>0?Math.min(100,r2(m.qty/(m.reorder*5)*100)):72};
+}
+
+function monthly(){
+  const mo={},now=new Date();
+  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);mo[d.toLocaleDateString('en-IN',{month:'short',year:'2-digit'})]={orders:0,rev:0,spend:0};}
+  S.orders.forEach(o=>{if(!o.ts)return;const k=new Date(o.ts).toLocaleDateString('en-IN',{month:'short',year:'2-digit'});if(mo[k]){mo[k].orders++;mo[k].rev+=(o.sell||0);}});
+  S.stocks.forEach(r=>{if(!r.ts)return;const k=new Date(r.ts).toLocaleDateString('en-IN',{month:'short',year:'2-digit'});if(mo[k])mo[k].spend+=(r.cost||0);});
+  return mo;
+}
+
+// ══════════════════════════════════════════
+// LOGIN
+// ══════════════════════════════════════════
+function syncAppName(){
+  const n='Parker Window Blinds';
+  document.title=n;
+  const l=document.getElementById('app-name-login');if(l)l.textContent=n;
+  const sd=document.getElementById('app-name-side');if(sd)sd.textContent=n;
+}
+syncAppName();
+
+// ── ACCESS PASSWORD (SHA-256 hash of Parker@2025) ──
+const ACCESS_HASH='f7d2b0832438db662e850a8beb0a0f0b79f951a87efdfff865d808d049095a8c';
+let _accessAttempts=0;
+let _lockoutUntil=0;
+let _lockoutTimer=null;
+
+async function hashStr(str){
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+async function subAccess(){
+  const now=Date.now();
+  if(_lockoutUntil>now){return;}
+  const pw=(document.getElementById('access-pw').value||'').trim();
+  if(!pw){document.getElementById('access-err').style.display='block';document.getElementById('access-err').textContent='Enter the access password.';return;}
+  const h=await hashStr(pw);
+  if(h===ACCESS_HASH){
+    _accessAttempts=0;
+    sessionStorage.setItem('pwk','1'); // session-only flag
+    document.getElementById('step-access').style.display='none';
+    document.getElementById('step-role').style.display='block';
+  } else {
+    _accessAttempts++;
+    const err=document.getElementById('access-err');
+    err.style.display='block';
+    if(_accessAttempts>=5){
+      // Lockout 60 seconds
+      _lockoutUntil=now+60000;
+      document.getElementById('access-pw').disabled=true;
+      document.querySelector('#step-access .btn-blue').disabled=true;
+      err.style.display='none';
+      const lk=document.getElementById('lockout-msg');
+      lk.style.display='block';
+      let secs=60;
+      document.getElementById('lockout-secs').textContent=secs;
+      _lockoutTimer=setInterval(()=>{
+        secs--;
+        document.getElementById('lockout-secs').textContent=secs;
+        if(secs<=0){
+          clearInterval(_lockoutTimer);
+          _accessAttempts=0;
+          _lockoutUntil=0;
+          document.getElementById('access-pw').disabled=false;
+          document.getElementById('access-pw').value='';
+          document.querySelector('#step-access .btn-blue').disabled=false;
+          lk.style.display='none';
+        }
+      },1000);
+    } else {
+      err.textContent=`Incorrect password. ${5-_accessAttempts} attempt${5-_accessAttempts===1?'':'s'} remaining.`;
+      document.getElementById('access-pw').value='';
+      document.getElementById('access-pw').focus();
+    }
+  }
+}
+
+// Check session on load — if already authenticated this session, skip password step
+(function(){
+  if(sessionStorage.getItem('pwk')==='1'){
+    const sa=document.getElementById('step-access');
+    const sr=document.getElementById('step-role');
+    if(sa)sa.style.display='none';
+    if(sr)sr.style.display='block';
+  }
+})();
+
+function selRole(r){selR=r;document.querySelectorAll('.rc').forEach(c=>c.classList.remove('sel'));document.getElementById('rc-'+r).classList.add('sel');}
+window.selRole=selRole;
+function proceedRole(){
+  if(!selR){toast('Select a role','e');return;}
+  if(selR==='owner'){showPin();}else{showName();}
+}
+function showPin(){document.getElementById('step-role').style.display='none';document.getElementById('step-pin').style.display='block';document.getElementById('pin-err').style.display='none';[0,1,2,3].forEach(i=>document.getElementById('p'+i).value='');setTimeout(()=>document.getElementById('p0').focus(),80);}
+function showName(){document.getElementById('step-role').style.display='none';document.getElementById('step-pin').style.display='none';document.getElementById('step-name').style.display='block';document.getElementById('name-err').style.display='none';setTimeout(()=>document.getElementById('login-name').focus(),80);}
+function backRole(){document.getElementById('step-role').style.display='block';document.getElementById('step-pin').style.display='none';document.getElementById('step-name').style.display='none';}
+function pi(i){const v=document.getElementById('p'+i).value;if(v&&i<3)document.getElementById('p'+(i+1)).focus();if(i===3&&v)subPin();}
+function pk(e,i){if(e.key==='Backspace'&&!document.getElementById('p'+i).value&&i>0)document.getElementById('p'+(i-1)).focus();}
+function subPin(){
+  const pin=[0,1,2,3].map(i=>document.getElementById('p'+i).value).join('');
+  if(pin.length<4)return;
+  if(pin===S.pin){CU={role:'owner',name:'Owner',pinOk:true};launch();}
+  else{document.getElementById('pin-err').style.display='block';[0,1,2,3].forEach(i=>document.getElementById('p'+i).value='');document.getElementById('p0').focus();}
+}
+function subName(){const n=document.getElementById('login-name').value.trim();if(!n){document.getElementById('name-err').style.display='block';return;}CU={role:selR,name:n,pinOk:false};launch();}
+
+function launch(){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+  const tabs=ROLE_TABS[CU.role]||[];
+  TAB=CU.role==='owner'?'dashboard':tabs[0]||'order';
+  const av=document.getElementById('u-av');
+  av.style.background=ROLE_COLORS[CU.role]||'#2451eb';
+  av.textContent=CU.name.charAt(0).toUpperCase();
+  document.getElementById('u-nm').textContent=CU.name;
+  document.getElementById('u-rl').textContent=CU.role.charAt(0).toUpperCase()+CU.role.slice(1);
+  syncAppName();rNav();rPage();
+}
+
+function doLogout(){
+  CU={role:null,name:null,pinOk:false};selR=null;
+  sessionStorage.removeItem('pwk'); // require password again
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-screen').style.display='block';
+  document.getElementById('step-access').style.display='block';
+  document.getElementById('step-role').style.display='none';
+  document.getElementById('step-pin').style.display='none';
+  document.getElementById('step-name').style.display='none';
+  document.querySelectorAll('.rc').forEach(c=>c.classList.remove('sel'));
+  [0,1,2,3].forEach(i=>{const el=document.getElementById('p'+i);if(el)el.value='';});
+  const ln=document.getElementById('login-name');if(ln)ln.value='';
+  const ap=document.getElementById('access-pw');if(ap){ap.value='';ap.disabled=false;}
+  const ae=document.getElementById('access-err');if(ae)ae.style.display='none';
+}
+
+// ══════════════════════════════════════════
+// PIN OVERLAY
+// ══════════════════════════════════════════
+function reqPin(cb){if(CU.pinOk){cb();return;}ovCb=cb;document.getElementById('ov-err').style.display='none';[0,1,2,3].forEach(i=>document.getElementById('op'+i).value='');document.getElementById('pin-ov').style.display='flex';setTimeout(()=>document.getElementById('op0').focus(),80);}
+function opi(i){const v=document.getElementById('op'+i).value;if(v&&i<3)document.getElementById('op'+(i+1)).focus();if(i===3&&v)subOvPin();}
+function opk(e,i){if(e.key==='Backspace'&&!document.getElementById('op'+i).value&&i>0)document.getElementById('op'+(i-1)).focus();}
+function subOvPin(){const pin=[0,1,2,3].map(i=>document.getElementById('op'+i).value).join('');if(pin===S.pin){document.getElementById('pin-ov').style.display='none';CU.pinOk=true;if(ovCb)ovCb();}else{document.getElementById('ov-err').style.display='block';[0,1,2,3].forEach(i=>document.getElementById('op'+i).value='');document.getElementById('op0').focus();}}
+function cancelOv(){document.getElementById('pin-ov').style.display='none';ovCb=null;}
+
+// ══════════════════════════════════════════
+// TOAST & MODAL
+// ══════════════════════════════════════════
+function toast(msg,type){const el=document.createElement('div');el.className='toast '+(type||'s');el.innerHTML=(type==='e'?'✕':type==='i'?'ℹ':'✓')+' '+msg;document.getElementById('toasts').appendChild(el);setTimeout(()=>{el.style.opacity='0';el.style.transition='.3s';setTimeout(()=>el.remove(),300);},2800);}
+function openMo(title,html){document.getElementById('m-t').textContent=title;document.getElementById('m-b').innerHTML=html;document.getElementById('modal').style.display='flex';}
+function closeMo(){document.getElementById('modal').style.display='none';}
+
+// ══════════════════════════════════════════
+// NAV
+// ══════════════════════════════════════════
+const NAV=[
+  {s:'Overview'},{id:'dashboard',ic:'📊',lb:'Dashboard'},
+  {s:'Operations'},{id:'order',ic:'📝',lb:'New Order'},{id:'restock',ic:'🛒',lb:'Add Stock'},
+  {s:'Inventory'},{id:'stock',ic:'📦',lb:'Stock Master'},{id:'materials',ic:'⚙️',lb:'Materials & Recipes'},
+  {s:'Records'},{id:'orders',ic:'🗂️',lb:'Order History'},{id:'purchases',ic:'🧾',lb:'Purchase Log'},{id:'clients',ic:'👤',lb:'Parties'},{id:'cutfab',ic:'✂️',lb:'Cut Fabric'},
+  {s:'Analytics'},{id:'blocked',ic:'🔍',lb:'Blocked Stock'},
+  {s:'System'},{id:'settings',ic:'⚙️',lb:'Settings'},
+];
+const PM={dashboard:{t:'Dashboard',s:'Owner analytics & overview'},order:{t:'New Order',s:'Create order — stock deducts automatically'},restock:{t:'Add Stock',s:'Log incoming materials'},stock:{t:'Stock Master',s:'Live inventory — view stock levels'},materials:{t:'Materials & Recipes',s:'Edit materials, blind types and formulas'},orders:{t:'Order History',s:'All orders with status tracking'},purchases:{t:'Purchase Log',s:'All stock purchases'},clients:{t:'Parties',s:'Party directory — clients & suppliers'},cutfab:{t:'Cut Fabric',s:'Leftover cut pieces available for use'},blocked:{t:'Blocked Stock Analysis',s:'Dead stock & low-usage materials report'},settings:{t:'Settings',s:'PIN, app name and system configuration'}};
+
+function go(t){
+  if(!canSee(t)){toast('Access restricted','e');return;}
+  if(t==='dashboard'&&!CU.pinOk&&CU.role!=='owner'){reqPin(()=>{TAB='dashboard';rNav();rPage();});return;}
+  TAB=t;rNav();rPage();
+}
+
+function rNav(){
+  const low=S.mats.filter(m=>m.reorder>0&&m.qty<=m.reorder).length;
+  const allowed=ROLE_TABS[CU.role]||[];
+  document.getElementById('sidenav').innerHTML=NAV.map(n=>{
+    if(n.s)return`<div class="ns">${n.s}</div>`;
+    if(!allowed.includes(n.id))return'';
+    const badge=n.id==='stock'&&low>0?`<span class="nbadge">${low}</span>`:'';
+    const lock=(n.id==='dashboard'&&!CU.pinOk&&CU.role!=='owner')?'🔒 ':' ';
+    return`<button class="nb ${TAB===n.id?'on':''}" onclick="go('${n.id}')"><span class="ni">${n.ic}</span>${n.id==='dashboard'&&!CU.pinOk&&CU.role!=='owner'?'🔒 ':''  }${n.lb}${badge}</button>`;
+  }).join('');
+  const m=PM[TAB]||{t:'',s:''};
+  document.getElementById('tb-t').textContent=m.t;
+  document.getElementById('tb-s').textContent=m.s;
+}
+
+function rPage(){
+  const el=document.getElementById('content');
+  if(TAB==='dashboard')  el.innerHTML=pDash();
+  else if(TAB==='order'){el.innerHTML=pOrder();}
+  else if(TAB==='restock')   {el.innerHTML=pRestock();toggleFabricDims();}
+  else if(TAB==='stock')     el.innerHTML=pStock();
+  else if(TAB==='materials') el.innerHTML=pMaterials();
+  else if(TAB==='orders')    el.innerHTML=pOrders();
+  else if(TAB==='purchases') el.innerHTML=pPurchases();
+  else if(TAB==='clients')   el.innerHTML=pClients();
+  else if(TAB==='cutfab')    el.innerHTML=pCutFab();
+  else if(TAB==='blocked')   el.innerHTML=pBlocked();
+  else if(TAB==='settings')  el.innerHTML=pSettings();
+}
+
+function showProfileMenu(){
+  if(CU.role==='owner')go('dashboard');
+}
+
+// ══════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════
+function pDash(){
+  const now=new Date();
+  const dashPeriod=(document.getElementById('dash-period')||{}).value||'month';
+  const weekAgo=new Date(now-7*86400000);
+  const monthStart=new Date(now.getFullYear(),now.getMonth(),1);
+  const yearStart=new Date(now.getFullYear(),0,1);
+  const today=now.toDateString();
+  function inPeriod(ts){
+    if(!ts)return false;
+    if(dashPeriod==='today')return new Date(ts).toDateString()===today;
+    if(dashPeriod==='week')return ts>=weekAgo.getTime();
+    if(dashPeriod==='month')return ts>=monthStart.getTime();
+    if(dashPeriod==='year')return ts>=yearStart.getTime();
+    return true;
+  }
+  const sv=S.mats.reduce((s,m)=>s+m.qty*m.cost,0);
+  const low=S.mats.filter(m=>m.reorder>0&&m.qty<=m.reorder).length;
+  const allRev=S.orders.reduce((s,o)=>s+(o.sell||0),0);
+  const allSpend=S.stocks.reduce((s,r)=>s+(r.cost||0),0);
+  // Period-filtered
+  const pOrds=S.orders.filter(o=>inPeriod(o.ts));
+  const pStocks=S.stocks.filter(r=>inPeriod(r.ts));
+  const rev=pOrds.reduce((s,o)=>s+(o.sell||0),0);
+  const spend=pStocks.reduce((s,r)=>s+(r.cost||0),0);
+  const profit=rev-spend;
+  const periodLabel={'today':'Today','week':'This Week','month':'This Month','year':'This Year','all':'All Time'}[dashPeriod]||'This Month';
+  const tc={};pOrds.forEach(o=>tc[o.bt]=(tc[o.bt]||0)+1);
+  const top=Object.entries(tc).sort((a,b)=>b[1]-a[1])[0];
+  const mo=monthly(),mk=Object.keys(mo),maxO=Math.max(...mk.map(k=>mo[k].orders),1);
+  const recent=[...S.orders].reverse().slice(0,5);
+  const pend=S.orders.filter(o=>o.status==='Pending').length;
+  const inProd=S.orders.filter(o=>o.status==='In Production').length;
+  const rdy=S.orders.filter(o=>o.status==='Ready for Delivery').length;
+  const btRev={};pOrds.forEach(o=>{btRev[o.bt]=(btRev[o.bt]||0)+(o.sell||0);});
+  const topBT=Object.entries(btRev).sort((a,b)=>b[1]-a[1]).slice(0,4);
+
+  return`
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+  <div style="font-size:13px;font-weight:600;color:var(--muted)">📊 ${periodLabel}</div>
+  <div style="display:flex;gap:6px">
+    ${['today','week','month','year','all'].map(p=>`<button onclick="document.getElementById('dash-period').value='${p}';rPage()" style="padding:5px 12px;border-radius:20px;border:1.5px solid ${dashPeriod===p?'var(--blue)':'var(--line)'};background:${dashPeriod===p?'var(--blue)':'#fff'};color:${dashPeriod===p?'#fff':'var(--muted)'};font-size:11px;font-weight:600;cursor:pointer">${{today:'Today',week:'Week',month:'Month',year:'Year',all:'All'}[p]}</button>`).join('')}
+    <input type="hidden" id="dash-period" value="${dashPeriod}"/>
+  </div>
+</div>
+<div class="kg">
+  <div class="kc bl"><div class="ke">📦</div><div class="kl">Stock Value</div><div class="kv">${cur(sv)}</div><div class="ks">${S.mats.length} materials</div></div>
+  <div class="kc gr"><div class="ke">💰</div><div class="kl">Revenue</div><div class="kv">${cur(rev)}</div><div class="ks">${pOrds.length} orders</div></div>
+  <div class="kc am"><div class="ke">🛒</div><div class="kl">Material Spend</div><div class="kv">${cur(spend)}</div><div class="ks">${pStocks.length} purchases</div></div>
+  <div class="kc ${profit>=0?'gr':'rd'}"><div class="ke">📈</div><div class="kl">Gross Profit</div><div class="kv" style="color:${profit>=0?'var(--green)':'var(--red)'}">${cur(profit)}</div><div class="ks">${rev>0?Math.round(profit/rev*100)+'% margin':'—'}</div></div>
+  <div class="kc ${low>0?'rd':'gr'}"><div class="ke">${low>0?'⚠️':'✅'}</div><div class="kl">Low Stock</div><div class="kv" style="color:${low>0?'var(--red)':'var(--green)'}">${low}</div><div class="ks">${low>0?'Need reorder':'All good'}</div></div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px">
+  ${[['⏳ Pending',pend,'var(--muted)'],['🔨 In Production',inProd,'var(--amber)'],['📦 Ready to Ship',rdy,'var(--teal)']].map(([l,v,c])=>`
+  <div class="card cp" style="display:flex;align-items:center;gap:14px">
+    <div style="font-size:28px;font-weight:900;color:${c};font-family:'DM Mono',monospace">${v}</div>
+    <div><div style="font-size:12px;color:var(--muted);font-weight:600">${l}</div><div style="font-size:11px;color:var(--muted);margin-top:1px">${periodLabel}: ${pOrds.length} orders · ${cur(rev)}</div></div>
+  </div>`).join('')}
+</div>
+<div style="display:grid;grid-template-columns:3fr 2fr;gap:14px;margin-bottom:14px">
+  <div class="card">
+    <div class="ch"><div class="ct">📈 Orders — Last 6 Months</div></div>
+    <div class="cp">
+      <div style="display:flex;align-items:flex-end;gap:10px;height:80px">
+        ${mk.map(k=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px">
+          <div style="font-size:11px;font-weight:700;color:${mo[k].orders?'var(--ink)':'var(--muted)'}">${mo[k].orders||''}</div>
+          <div style="width:100%;border-radius:4px 4px 0 0;background:${mo[k].orders?'var(--blue)':'var(--line)'};height:${mo[k].orders?Math.max(7,Math.round(mo[k].orders/maxO*60)):4}px"></div>
+          <div style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace">${k.split(' ')[0]}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ch"><div class="ct">🏆 Key Metrics</div></div>
+    <div class="cp" style="display:flex;flex-direction:column;gap:0">
+      ${[['Top Blind Type',top?top[0]+' ('+top[1]+')':'—','var(--ink)'],['Avg Order Value',pOrds.length?cur(rev/pOrds.length):'—','var(--ink)'],['Period Revenue',cur(rev),'var(--green)'],['Profit Margin',rev>0?Math.round(profit/rev*100)+'%':'—',profit>=0?'var(--green)':'var(--red)'],['Total Restocks',S.stocks.length,'var(--ink)']].map(([l,v,c],i)=>`
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;${i>0?'border-top:1px solid var(--line)':''}">
+        <span style="font-size:12px;color:var(--muted)">${l}</span>
+        <span style="font-size:13px;font-weight:700;color:${c}">${v}</span>
+      </div>`).join('')}
+    </div>
+  </div>
+</div>
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:14px">
+  <div class="card">
+    <div class="ch">
+      <div class="ct">🏅 Revenue by Blind Type</div>
+    </div>
+    <div class="cp">
+      ${topBT.length===0?`<div class="empty"><div class="empty-ic">📊</div><p>No orders yet</p></div>`:`
+      ${topBT.map(([bt,r])=>{const pct=rev>0?Math.round(r/rev*100):0;return`
+      <div style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <div style="font-size:12px;font-weight:600">${bt}</div>
+          <div style="font-size:12px;font-weight:700">${cur(r)} <span style="color:var(--muted);font-weight:400">(${pct}%)</span></div>
+        </div>
+        <div class="prog"><div class="pf" style="width:${pct}%;background:var(--blue)"></div></div>
+      </div>`}).join('')}`}
+    </div>
+  </div>
+  <div class="card">
+    <div class="ch"><div class="ct">⚠️ Low Stock</div><button class="btn btn-ghost btn-sm" onclick="go('restock')">Restock</button></div>
+    ${low===0?`<div class="empty"><div class="empty-ic">✅</div><p>All good</p></div>`:
+    `<div>${S.mats.filter(m=>m.reorder>0&&m.qty<=m.reorder).map((m,i)=>`
+    <div style="padding:9px 16px;${i>0?'border-top:1px solid var(--line)':''}">
+      <div style="font-size:12px;font-weight:600">${m.name}</div>
+      <div style="display:flex;justify-content:space-between;margin-top:2px">
+        <span style="font-size:11px;color:var(--red);font-weight:700;font-family:'DM Mono',monospace">${m.qty} ${m.unit}</span>
+        <span style="font-size:10px;color:var(--muted)">min ${m.reorder}</span>
+      </div>
+    </div>`).join('')}</div>`}
+  </div>
+</div>`;
+}
+
+// ══════════════════════════════════════════
+// NEW ORDER - Multi-item system
+let OS={customer:'',jobCard:'',approvedBy:'',madeBy:'',dispatchThrough:'',notes:'',sell:'',date:'',items:[],nextItemId:1};
+function newItem(){return{id:OS.nextItemId++,bt:S.bts[0]||'',fab:'fab_blackout',w:'',h:'',notes:'',printDesign:'',printApproved:false,printW:'',printH:'',sqm:0};}
+const PRINT_BT='Printed Blind';
+
+function pOrder(){
+  if(!OS.items.length) OS.items=[newItem()];
+  const fabs=S.mats.filter(m=>m.cat==='fabric');
+  // Check available cut fabric for hint
+  const cutAvail=S.cutFab?S.cutFab.filter(c=>c.status==='available'):[]; 
+  return`
+<div style="max-width:960px">
+  <div class="card cp" style="margin-bottom:14px">
+    <div class="ct" style="margin-bottom:14px">📋 Order Details</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+      <div>
+        <label class="fl">Customer</label>
+        <div style="display:flex;gap:6px">
+          <div style="flex:1;position:relative">
+            <input class="fi" id="oc-search" placeholder="Search client name or city..." autocomplete="off"
+              value="${OS.customer}" oninput="filterClientDrop(this.value)" onfocus="filterClientDrop(this.value)"
+              onblur="setTimeout(()=>{const d=document.getElementById('oc-drop');if(d)d.style.display='none';},250)"
+              style="width:100%"/>
+            <div id="oc-drop" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1.5px solid var(--blue);border-radius:0 0 10px 10px;max-height:200px;overflow-y:auto;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.12)"></div>
+          </div>
+          <button class="btn btn-ghost btn-sm" style="white-space:nowrap;flex-shrink:0" onclick="openAddClient(true)">+ New</button>
+        </div>
+      </div>
+      <div><label class="fl">🔖 Job Card No</label><input class="fi" id="ojc" placeholder="e.g. JC-001" value="${OS.jobCard}" oninput="OS.jobCard=this.value" style="font-weight:700;font-family:'DM Mono',monospace"/></div>
+      <div><label class="fl">Approved By</label><input class="fi" id="oab" value="${OS.approvedBy}" oninput="OS.approvedBy=this.value" placeholder="Name"/></div>
+      <div><label class="fl">🔨 Made By</label><input class="fi" id="omb" value="${OS.madeBy}" oninput="OS.madeBy=this.value" placeholder="Worker name"/></div>
+      <div><label class="fl">🚚 Dispatch Through</label><input class="fi" id="odt" value="${OS.dispatchThrough}" oninput="OS.dispatchThrough=this.value" placeholder="e.g. Self, Courier, Delivery Van"/></div>
+      <div><label class="fl">📅 Order Date</label><input class="fi" id="odate" type="date" value="${OS.date||new Date().toISOString().slice(0,10)}"/></div>
+      <div><label class="fl">Selling Price ₹ (total)</label><input class="fi" id="os" type="number" min="0" value="${OS.sell}" oninput="OS.sell=this.value" ${showFin()||CU.role==='manager'?'':'disabled style="opacity:.4"'}/></div>
+      <div style="grid-column:1/-1"><label class="fl">Notes</label><input class="fi" id="on" value="${OS.notes}" oninput="OS.notes=this.value" placeholder="Special instructions for the whole order"/></div>
+    </div>
+  </div>
+
+  ${cutAvail.length?`<div class="alert" style="background:#fffbeb;border:1.5px solid #fde68a;border-radius:10px;padding:10px 14px;margin-bottom:12px;display:flex;gap:10px;align-items:center">
+    <span style="font-size:16px">✂️</span>
+    <div style="font-size:12px"><b style="color:#92400e">${cutAvail.length} cut piece${cutAvail.length>1?'s':''} available</b> — <span style="color:#78350f">you may be able to use existing cut fabric for items below.</span> <button class="btn btn-ghost btn-sm" style="font-size:11px;padding:2px 8px" onclick="go('cutfab')">View Cut Fabric</button></div>
+  </div>`:''}
+
+  <div id="order-items">
+    ${OS.items.map((item,i)=>renderOrderItem(item,i,fabs)).join('')}
+  </div>
+  <div style="display:flex;gap:10px;margin-top:10px;margin-bottom:14px">
+    <button class="btn btn-ghost" onclick="addOrderItem()">＋ Add Another Blind Type</button>
+  </div>
+  <button class="btn btn-blue btn-full btn-xl" onclick="doPrev()">🔍 Check Stock & Preview</button>
+
+  <div id="prev-panel" style="margin-top:16px">
+    <div class="card cp" style="background:#f8fafc;border:1.5px dashed var(--line);text-align:center;color:var(--muted);padding:40px 20px">
+      <div style="font-size:38px;margin-bottom:10px;opacity:.3">🔍</div>
+      <div style="font-size:13px;font-weight:500">Fill item details then click <strong style="color:var(--ink)">Check Stock</strong></div>
+    </div>
+  </div>
+</div>`;
+}
+
+// Unit conversion to metres
+function toMtr(val,unit){
+  const v=parseFloat(val)||0;
+  if(unit==='ft')   return r2(v*0.3048);
+  if(unit==='inch') return r2(v*0.0254);
+  if(unit==='cm')   return r2(v/100);
+  return r2(v); // mtr default
+}
+
+function renderOrderItem(item,i,fabs){
+  const isPrint=item.bt===PRINT_BT;
+  // Calculate total sqm across all sizes in this item
+  const sizes=item.sizes&&item.sizes.length?item.sizes:[{id:0,w:item.w||'',h:item.h||'',wUnit:item.wUnit||'mtr',hUnit:item.hUnit||'mtr'}];
+  const totalSqm=r2(sizes.reduce((s,sz)=>{
+    const wm=toMtr(sz.w,sz.wUnit||'mtr');
+    const hm=toMtr(sz.h,sz.hUnit||'mtr');
+    return s+(wm*hm);
+  },0));
+  return`<div class="card" style="margin-bottom:10px;border:1.5px solid var(--line)" id="oi-${item.id}">
+  <div style="padding:12px 14px;background:#f8fafc;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;border-radius:12px 12px 0 0">
+    <div style="font-weight:700;font-size:13px;color:var(--blue)">Blind #${i+1} — ${item.bt}</div>
+    <div style="display:flex;align-items:center;gap:8px">
+      ${totalSqm?`<span data-total-sqm style="font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;background:#e8edf5;padding:2px 8px;border-radius:20px">Total: ${totalSqm} m²</span>`:`<span data-total-sqm style="font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;background:#e8edf5;padding:2px 8px;border-radius:20px;display:none"></span>`}
+      ${OS.items.length>1?`<button class="btn btn-ghost btn-sm" style="color:var(--red);font-size:11px" onclick="removeOrderItem(${item.id})">✕ Remove Blind</button>`:''}
+    </div>
+  </div>
+  <div style="padding:12px 14px 8px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <div><label class="fl">Blind Type</label>
+      <select class="fi" onchange="updItem(${item.id},'bt',this.value)">
+        ${S.bts.map(t=>`<option value="${t}" ${item.bt===t?'selected':''}>${t}</option>`).join('')}
+      </select>
+    </div>
+    <div style="${isPrint?'opacity:.4;pointer-events:none':''}"><label class="fl">Fabric</label>
+      <select class="fi" onchange="updItem(${item.id},'fab',this.value)">
+        ${(()=>{
+          const btFabMap={
+            'Roller Blind – With Pelmet':['fab_blackout','fab_bkwht','fab_white','fab_cream','fab_grey'],
+            'Roller Blind – Without Pelmet':['fab_blackout','fab_bkwht','fab_white','fab_cream','fab_grey'],
+            'Zebra Blind':['fab_zebra'],
+          };
+          const allowed=btFabMap[item.bt];
+          const filtered=allowed?fabs.filter(m=>allowed.includes(m.id)):fabs;
+          const list=filtered.length?filtered:fabs;
+          return list.map(m=>`<option value="${m.id}" ${item.fab===m.id?'selected':''}>${m.name.replace('Fabric – ','').replace('Fabric-','')}</option>`).join('');
+        })()}
+      </select>
+    </div>
+    <div style="grid-column:1/-1"><label class="fl">Item Notes</label><input class="fi" placeholder="Notes for this blind only" value="${item.notes||''}" oninput="updItem(${item.id},'notes',this.value)"/></div>
+  </div>
+  <div style="padding:0 14px 12px">
+    <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:8px">📐 Sizes</div>
+    <div id="sizes-${item.id}">
+      ${sizes.map((sz,si)=>renderSizeRow(item.id,sz,si,sizes.length)).join('')}
+    </div>
+    <button class="btn btn-ghost btn-sm" style="margin-top:6px;font-size:11px;border-color:var(--blue);color:var(--blue)" onclick="addSizeRow(${item.id})">＋ Add Another Size</button>
+  </div>
+  ${isPrint?`<div style="padding:0 14px 14px">
+    <div style="background:#f5f3ff;border:1.5px solid #c4b5fd;border-radius:10px;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div style="font-size:11px;font-weight:700;color:var(--purple);grid-column:1/-1">🖨️ Print Details</div>
+      <div style="grid-column:1/-1"><label class="fl" style="color:var(--purple)">Design / Image Description</label>
+        <input class="fi" placeholder="e.g. Forest landscape, ref: IMG.jpg" value="${item.printDesign||''}" oninput="updItem(${item.id},'printDesign',this.value)" style="border-color:#c4b5fd"/>
+      </div>
+      <div><label class="fl" style="color:var(--purple)">Print Width (mtr)</label>
+        <input class="fi" type="number" step="0.01" value="${item.printW||''}" oninput="updItem(${item.id},'printW',this.value)" style="border-color:#c4b5fd"/>
+      </div>
+      <div><label class="fl" style="color:var(--purple)">Print Height (mtr)</label>
+        <input class="fi" type="number" step="0.01" value="${item.printH||''}" oninput="updItem(${item.id},'printH',this.value)" style="border-color:#c4b5fd"/>
+      </div>
+      <div style="grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:8px 10px;background:#fff;border:1.5px solid #c4b5fd;border-radius:8px;cursor:pointer" onclick="togglePrintApproval(${item.id})">
+        <div id="pac-${item.id}" class="chk ${item.printApproved?'checked':''}"></div>
+        <div style="font-size:12px;font-weight:600;color:var(--ink)">${item.printApproved?'Client approved ✓':'Mark as client approved'}</div>
+      </div>
+    </div>
+  </div>`:''}
+</div>`;
+}
+
+function renderSizeRow(itemId,sz,si,total){
+  const wm=toMtr(sz.w,sz.wUnit||'mtr');
+  const hm=toMtr(sz.h,sz.hUnit||'mtr');
+  const sqm=wm&&hm?r2(wm*hm):0;
+  const unitSel=(field,val)=>`<select style="width:68px;border:1.5px solid var(--line);border-radius:9px;padding:0 5px;font-size:12px;font-weight:600;background:#fff;cursor:pointer;color:var(--ink);flex-shrink:0" onchange="updSizeRow(${itemId},${si},'${field}',this.value)">
+    <option value="mtr" ${(val||'mtr')==='mtr'?'selected':''}>mtr</option>
+    <option value="ft" ${val==='ft'?'selected':''}>ft</option>
+    <option value="inch" ${val==='inch'?'selected':''}>inch</option>
+    <option value="cm" ${val==='cm'?'selected':''}>cm</option>
+  </select>`;
+  return`<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:${si%2?'#f8fafc':'#fff'};border:1px solid var(--line);border-radius:9px;margin-bottom:5px">
+    <span style="font-size:11px;font-weight:700;color:var(--muted);min-width:20px">#${si+1}</span>
+    <div style="display:flex;align-items:center;gap:4px;flex:1">
+      <label style="font-size:10px;color:var(--muted);white-space:nowrap">W</label>
+      <input class="fi" type="number" step="0.01" min="0.01" placeholder="Width" value="${sz.w||''}"
+        oninput="updSizeRow(${itemId},${si},'w',this.value)"
+        style="flex:1;padding:6px 8px;font-size:13px;font-weight:700;min-width:70px"/>
+      ${unitSel('wUnit',sz.wUnit)}
+      <label style="font-size:10px;color:var(--muted);white-space:nowrap;margin-left:4px">H</label>
+      <input class="fi" type="number" step="0.01" min="0.01" placeholder="Height" value="${sz.h||''}"
+        oninput="updSizeRow(${itemId},${si},'h',this.value)"
+        style="flex:1;padding:6px 8px;font-size:13px;font-weight:700;min-width:70px"/>
+      ${unitSel('hUnit',sz.hUnit)}
+    </div>
+    ${sqm?`<span data-sqm style="font-size:11px;color:var(--blue);font-family:'DM Mono',monospace;white-space:nowrap;min-width:52px;text-align:right">${sqm}m²</span>`:`<span data-sqm style="font-size:11px;color:var(--blue);font-family:'DM Mono',monospace;white-space:nowrap;min-width:52px;text-align:right"></span>`}
+    ${total>1?`<button onclick="removeSizeRow(${itemId},${si})" style="background:none;border:none;color:#ccc;font-size:16px;cursor:pointer;padding:0 2px;line-height:1;flex-shrink:0" title="Remove size">✕</button>`:'<span style="width:20px"></span>'}
+  </div>`;
+}
+
+function updSizeRow(itemId,si,field,val){
+  OS.items=OS.items.map(it=>{
+    if(it.id!==itemId)return it;
+    const sizes=it.sizes&&it.sizes.length?[...it.sizes]:[{id:0,w:it.w||'',h:it.h||'',wUnit:it.wUnit||'mtr',hUnit:it.hUnit||'mtr'}];
+    sizes[si]={...sizes[si],[field]:val};
+    return{...it,sizes,w:sizes[0].w,h:sizes[0].h,wUnit:sizes[0].wUnit,hUnit:sizes[0].hUnit};
+  });
+  // Only re-render if unit changed (structural) — for w/h values just update the sqm display
+  if(field==='wUnit'||field==='hUnit'){
+    const container=document.getElementById(`sizes-${itemId}`);
+    const item=OS.items.find(it=>it.id===itemId);
+    if(container&&item){
+      const sizes=item.sizes&&item.sizes.length?item.sizes:[{id:0,w:item.w||'',h:item.h||'',wUnit:item.wUnit||'mtr',hUnit:item.hUnit||'mtr'}];
+      container.innerHTML=sizes.map((sz,si)=>renderSizeRow(itemId,sz,si,sizes.length)).join('');
+    }
+  } else {
+    // Update sqm display only — no re-render, focus preserved
+    const item=OS.items.find(it=>it.id===itemId);
+    if(!item)return;
+    const sizes=item.sizes&&item.sizes.length?item.sizes:[{id:0,w:item.w||'',h:item.h||'',wUnit:item.wUnit||'mtr',hUnit:item.hUnit||'mtr'}];
+    const sz=sizes[si];
+    const wm=sz?toMtr(sz.w,sz.wUnit||'mtr'):0;
+    const hm=sz?toMtr(sz.h,sz.hUnit||'mtr'):0;
+    const sqm=wm&&hm?r2(wm*hm):0;
+    // Update sqm span in this row without re-rendering
+    const container=document.getElementById(`sizes-${itemId}`);
+    if(container){
+      const rows=container.children;
+      if(rows[si]){
+        const span=rows[si].querySelector('[data-sqm]');
+        if(span){span.textContent=sqm?sqm+'m²':'';span.style.display=sqm?'':'none';}
+      }
+    }
+    // Update total sqm in card header
+    const totalSqm=r2(sizes.reduce((s,sz)=>{const wm=toMtr(sz.w,sz.wUnit||'mtr');const hm=toMtr(sz.h,sz.hUnit||'mtr');return s+(wm*hm);},0));
+    const header=document.querySelector(`#oi-${itemId} [data-total-sqm]`);
+    if(header){header.textContent=totalSqm?`Total: ${totalSqm} m²`:'';header.style.display=totalSqm?'':'none';}
+  }
+}
+
+function addSizeRow(itemId){
+  OS.items=OS.items.map(it=>{
+    if(it.id!==itemId)return it;
+    const sizes=it.sizes&&it.sizes.length?[...it.sizes]:[{id:0,w:it.w||'',h:it.h||'',wUnit:it.wUnit||'mtr',hUnit:it.hUnit||'mtr'}];
+    sizes.push({id:Date.now(),w:'',h:'',wUnit:sizes[0].wUnit||'mtr',hUnit:sizes[0].hUnit||'mtr'});
+    return{...it,sizes};
+  });
+  const container=document.getElementById(`sizes-${itemId}`);
+  const item=OS.items.find(it=>it.id===itemId);
+  if(container&&item){
+    const sizes=item.sizes;
+    container.innerHTML=sizes.map((sz,si)=>renderSizeRow(itemId,sz,si,sizes.length)).join('');
+    // Focus the new width input
+    const inputs=container.querySelectorAll('input[type="number"]');
+    if(inputs.length)inputs[inputs.length-2].focus();
+  }
+}
+
+function removeSizeRow(itemId,si){
+  OS.items=OS.items.map(it=>{
+    if(it.id!==itemId)return it;
+    const sizes=[...(it.sizes||[{id:0,w:it.w||'',h:it.h||'',wUnit:it.wUnit||'mtr',hUnit:it.hUnit||'mtr'}])];
+    if(sizes.length<=1)return it;
+    sizes.splice(si,1);
+    return{...it,sizes,w:sizes[0].w,h:sizes[0].h};
+  });
+  const container=document.getElementById(`sizes-${itemId}`);
+  const item=OS.items.find(it=>it.id===itemId);
+  if(container&&item){
+    const sizes=item.sizes;
+    container.innerHTML=sizes.map((sz,si)=>renderSizeRow(itemId,sz,si,sizes.length)).join('');
+  }
+}
+
+function updItem(id,field,val){
+  OS.items=OS.items.map(it=>it.id===id?{...it,[field]:val}:it);
+  // For bt/fab changes: re-render only the affected card (selects, not inputs — no focus loss)
+  // For other fields: state-only update, inputs already have the value via oninput
+  if(field==='bt'||field==='fab'){
+    const fabs=S.mats.filter(m=>m.cat==='fabric');
+    const item=OS.items.find(it=>it.id===id);
+    if(item){
+      const card=document.getElementById(`oi-${id}`);
+      if(card){
+        const newCard=document.createElement('div');
+        newCard.innerHTML=renderOrderItem(item,OS.items.indexOf(item),fabs);
+        card.replaceWith(newCard.firstChild);
+      }
+    }
+  }
+}
+
+function togglePrintApproval(id){
+  OS.items=OS.items.map(it=>it.id===id?{...it,printApproved:!it.printApproved}:it);
+  const fabs=S.mats.filter(m=>m.cat==='fabric');
+  const el=document.getElementById('order-items');
+  if(el) el.innerHTML=OS.items.map((item,i)=>renderOrderItem(item,i,fabs)).join('');
+}
+
+function filterClientDrop(q){
+  const drop=document.getElementById('oc-drop');
+  if(!drop)return;
+  const clients=S.clients||[];
+  const ql=(q||'').toLowerCase().trim();
+  const filtered=ql?clients.filter(c=>(c.name+' '+(c.phone||'')+' '+(c.address||'')).toLowerCase().includes(ql)):clients;
+  if(!filtered.length){
+    drop.innerHTML=`<div style="padding:10px 13px;font-size:12px;color:var(--muted)">No parties found — <span onmousedown="openAddClient(true)" style="color:var(--blue);cursor:pointer;font-weight:600">+ Add New</span></div>`;
+    drop.style.display='block';
+    return;
+  }
+  // Pass index into S.clients — safe, no special char issues
+  drop.innerHTML=filtered.map(c=>{
+    const idx=clients.indexOf(c);
+    return`<div onmousedown="pickClient(${idx})"
+      style="padding:9px 13px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--line)"
+      onmouseover="this.style.background='#f0f4ff'" onmouseout="this.style.background=''">
+      <div style="font-weight:600">${c.name}</div>
+      <div style="font-size:11px;color:var(--muted)">${[c.phone,c.address].filter(Boolean).join(' · ')}</div>
+    </div>`;
+  }).join('');
+  drop.style.display='block';
+}
+
+function pickClient(idx){
+  const c=(S.clients||[])[idx];
+  if(!c)return;
+  OS.customer=c.name;
+  const inp=document.getElementById('oc-search');
+  if(inp)inp.value=c.name;
+  const drop=document.getElementById('oc-drop');
+  if(drop)drop.style.display='none';
+}
+
+// ── Supplier dropdown for Add Stock (pulls from Parties list) ──
+function filterSupplierDrop(q){
+  const drop=document.getElementById('rs-drop');
+  if(!drop)return;
+  const parties=S.clients||[];
+  const ql=(q||'').toLowerCase().trim();
+  const filtered=ql?parties.filter(p=>(p.name+' '+(p.phone||'')).toLowerCase().includes(ql)):parties;
+  if(!filtered.length){
+    drop.innerHTML=`<div style="padding:10px 13px;font-size:12px;color:var(--muted)">No parties found — <span onmousedown="go('clients')" style="color:var(--blue);cursor:pointer;font-weight:600">Add Party</span></div>`;
+    drop.style.display='block';
+    // Also allow free text — update RS.supplier directly from input
+    RS.supplier=(document.getElementById('rs')||{}).value||'';
+    return;
+  }
+  drop.innerHTML=filtered.map((p,i)=>{
+    const idx=parties.indexOf(p);
+    return`<div onmousedown="pickSupplier(${idx})"
+      style="padding:9px 13px;cursor:pointer;border-bottom:1px solid var(--line)"
+      onmouseover="this.style.background='#f0f4ff'" onmouseout="this.style.background=''">
+      <div style="font-size:13px;font-weight:600">${p.name}</div>
+      ${p.phone?`<div style="font-size:11px;color:var(--muted)">${p.phone}${p.address?' · '+p.address:''}</div>`:''}
+    </div>`;
+  }).join('');
+  drop.style.display='block';
+}
+
+function pickSupplier(idx){
+  const p=(S.clients||[])[idx];
+  if(!p)return;
+  RS.supplier=p.name;
+  const inp=document.getElementById('rs');
+  if(inp)inp.value=p.name;
+  const drop=document.getElementById('rs-drop');
+  if(drop)drop.style.display='none';
+}
+
+function addOrderItem(){
+  OS.items.push(newItem());
+  const fabs=S.mats.filter(m=>m.cat==='fabric');
+  const el=document.getElementById('order-items');
+  if(el) el.innerHTML=OS.items.map((item,i)=>renderOrderItem(item,i,fabs)).join('');
+}
+
+function addSameItem(){
+  const last=OS.items[OS.items.length-1];
+  const it=newItem();
+  it.bt=last.bt;
+  it.fab=last.fab;
+  OS.items.push(it);
+  const fabs=S.mats.filter(m=>m.cat==='fabric');
+  const el=document.getElementById('order-items');
+  if(el) el.innerHTML=OS.items.map((item,i)=>renderOrderItem(item,i,fabs)).join('');
+}
+
+function removeOrderItem(id){
+  if(OS.items.length<=1)return;
+  OS.items=OS.items.filter(it=>it.id!==id);
+  const fabs=S.mats.filter(m=>m.cat==='fabric');
+  const el=document.getElementById('order-items');
+  if(el) el.innerHTML=OS.items.map((item,i)=>renderOrderItem(item,i,fabs)).join('');
+}
+
+function rOrderForm(){
+  const fabs=S.mats.filter(m=>m.cat==='fabric');
+  const el=document.getElementById('order-items');
+  if(el) el.innerHTML=OS.items.map((item,i)=>renderOrderItem(item,i,fabs)).join('');
+}
+
+function chkPrintW(){
+  const v=parseFloat(document.getElementById('opw')?document.getElementById('opw').value:0)||0;
+  const w=document.getElementById('pw-warn');
+  if(w)w.style.display=v>4.27?'block':'none'; // 14ft ≈ 4.27m
+}
+
+// Helper: get all sizes for an order item as metre values
+function getItemSizes(it){
+  const sizes=it.sizes&&it.sizes.length?it.sizes:[{w:it.w||'',h:it.h||'',wUnit:it.wUnit||'mtr',hUnit:it.hUnit||'mtr'}];
+  return sizes.map(sz=>({wm:toMtr(sz.w,sz.wUnit||'mtr'),hm:toMtr(sz.h,sz.hUnit||'mtr'),w:sz.w,h:sz.h,wUnit:sz.wUnit||'mtr',hUnit:sz.hUnit||'mtr'})).filter(sz=>sz.wm>0&&sz.hm>0);
+}
+
+function doPrev(){
+  OS.customer=(document.getElementById('oc-search')||{}).value||OS.customer;
+  OS.jobCard=(document.getElementById('ojc')||{}).value||'';
+  OS.approvedBy=(document.getElementById('oab')||{}).value||'';
+  OS.madeBy=(document.getElementById('omb')||{}).value||'';
+  OS.dispatchThrough=(document.getElementById('odt')||{}).value||'';
+  OS.sell=(document.getElementById('os')||{}).value||'';
+  OS.notes=(document.getElementById('on')||{}).value||'';
+
+  if(!OS.customer){toast('Select a customer','e');return;}
+  // Validate: every item must have at least one size with valid w+h
+  const invalid=OS.items.find(it=>getItemSizes(it).length===0);
+  if(invalid){toast('All blinds need at least one valid width and height','e');return;}
+
+  // Calculate materials needed across all items and all sizes
+  const totalNeeded={};
+  OS.items.forEach(it=>{
+    getItemSizes(it).forEach(sz=>{
+      const needed=calcMats(it.bt,it.fab,sz.wm,sz.hm,1);
+      Object.entries(needed).forEach(([id,n])=>{totalNeeded[id]=r2((totalNeeded[id]||0)+n);});
+    });
+  });
+
+  const short=[];
+  Object.entries(totalNeeded).forEach(([id,need])=>{const m=gm(id);if(m&&m.qty<need)short.push({id,name:m.name,need,have:m.qty});});
+  const ok=short.length===0;
+
+  // ── CUT FABRIC PREVIEW ──
+  // For each size, find the best fitting cut piece (smallest that fits)
+  // Show clearly: "will use piece X, will create leftovers Y and Z"
+  const cutAvail=(S.cutFab||[]).filter(c=>c.status==='available');
+
+  // Build cut plan: for each item+size, find best fit piece
+  const cutPlan=[];
+  OS.items.forEach((it,itemIdx)=>{
+    const fabMat=gm(it.fab);
+    if(!fabMat||fabMat.cat!=='fabric')return;
+    const fabName=fabMat.name.replace('Fabric – ','').replace('Fabric-','');
+    getItemSizes(it).forEach((sz,si)=>{
+      const fits=cutAvail.filter(c=>
+        c.fabId===it.fab&&
+        parseFloat(c.w)>=sz.wm&&
+        parseFloat(c.h)>=sz.hm
+      );
+      if(!fits.length)return;
+      // Pick smallest fitting piece by area (best fit = least waste)
+      const best=fits.slice().sort((a,b)=>(parseFloat(a.w)*parseFloat(a.h))-(parseFloat(b.w)*parseFloat(b.h)))[0];
+      const bW=parseFloat(best.w), bH=parseFloat(best.h);
+      // Calculate the 2 leftovers this cut would produce
+      const rightW=r2(bW-sz.wm), rightH=sz.hm;   // right strip: (W-w) × h
+      const botW=bW, botH=r2(bH-sz.hm);            // bottom strip: W × (H-h)
+      cutPlan.push({
+        itemIdx:itemIdx+1, sizeIdx:si+1,
+        fab:fabName, w:sz.wm, h:sz.hm,
+        piece:best,
+        leftovers:[
+          ...(rightW>0?[{w:rightW,h:rightH,label:`Right: ${rightW}m × ${rightH}m`}]:[]),
+          ...(botH>0?[{w:botW,h:botH,label:`Bottom: ${botW}m × ${botH}m`}]:[])
+        ]
+      });
+    });
+  });
+
+  document.getElementById('prev-panel').innerHTML=`
+  <div class="card" style="border:2px solid ${ok?'#6ee7b7':'#fca5a5'}">
+    <div class="ch" style="background:${ok?'#f0fdf7':'#fff5f5'}">
+      <div class="ct">${ok?'✅ Ready to Confirm':'❌ Insufficient Stock'}</div>
+      <span class="badge ${ok?'bg':'br'}">${ok?'All good':'Short'}</span>
+    </div>
+    <div class="cp">
+      <div class="sl" style="margin:0 0 8px">Order Summary — ${OS.items.length} Blind Type${OS.items.length>1?'s':''}</div>
+      ${OS.items.map((it,i)=>{
+        const szList=getItemSizes(it);
+        const totalSqm=r2(szList.reduce((s,sz)=>s+sz.wm*sz.hm,0));
+        return`<div style="padding:8px 10px;background:#f8fafc;border-radius:8px;margin-bottom:6px;font-size:12px">
+          <div style="font-weight:700;margin-bottom:4px">Blind #${i+1} · ${it.bt} · ${szList.length} size${szList.length>1?'s':''} · <span style="font-family:'DM Mono',monospace">${totalSqm}m² total</span></div>
+          ${szList.map((sz,si)=>`<div style="color:var(--muted);font-family:'DM Mono',monospace;margin-left:12px">#${si+1}: ${sz.w}${sz.wUnit} × ${sz.h}${sz.hUnit} = ${r2(sz.wm*sz.hm)}m²</div>`).join('')}
+        </div>`;
+      }).join('')}
+      ${cutPlan.length?`
+      <div style="background:#fffbeb;border:2px solid #f59e0b;border-radius:10px;padding:12px 14px;margin:10px 0">
+        <div style="font-size:12px;font-weight:800;color:#92400e;margin-bottom:8px">✂️ Cut Fabric Will Be Used (Priority)</div>
+        ${cutPlan.map(p=>`
+        <div style="background:#fff;border:1px solid #fde68a;border-radius:8px;padding:9px 12px;margin-bottom:7px;font-size:12px">
+          <div style="font-weight:700;color:#78350f;margin-bottom:3px">
+            Blind #${p.itemIdx}${p.sizeIdx>1?' Size #'+p.sizeIdx:''} — ${p.fab} (${p.w}m × ${p.h}m)
+          </div>
+          <div style="color:#92400e;margin-bottom:4px">
+            Using piece: <b style="font-family:'DM Mono',monospace">${parseFloat(p.piece.w)}m × ${parseFloat(p.piece.h)}m</b>
+            ${p.piece.fromJobCard?` · from JC: ${p.piece.fromJobCard}`:''}
+          </div>
+          ${p.leftovers.length?`<div style="font-size:11px;color:#78350f">
+            New leftovers: ${p.leftovers.map(l=>`<span style="background:#fef3c7;padding:1px 6px;border-radius:4px;margin-right:4px;font-family:'DM Mono',monospace">${l.label}</span>`).join('')}
+          </div>`:`<div style="font-size:11px;color:#92400e">No leftovers (exact fit)</div>`}
+        </div>`).join('')}
+        <div style="font-size:10px;color:#92400e;font-style:italic">These leftover pieces will NOT be cut from a new roll.</div>
+      </div>`:''}
+      <div class="sl" style="margin:12px 0 8px">Materials Required (Total)</div>
+      ${Object.entries(totalNeeded).map(([id,need])=>{const m=gm(id);if(!m)return'';const ok2=m.qty>=need;return`
+      <div class="mr ${ok2?'ok':'err'}">
+        <div style="font-size:12px;font-weight:500">${m.name}</div>
+        <div style="display:flex;align-items:center;gap:7px;font-size:11px">
+          <span style="color:var(--muted)">Need <b class="mono">${need}</b> ${m.unit}</span>
+          <span style="color:${ok2?'var(--green)':'var(--red)'};font-weight:700;font-family:'DM Mono',monospace">${m.qty}</span>
+          <span class="badge ${ok2?'bg':'br'}">${ok2?'✓':'✗'}</span>
+        </div>
+      </div>`}).join('')}
+      ${!ok?`<div class="alert ae" style="margin-top:10px"><span>⚠️</span><div style="font-size:12px">${short.map(s=>`<b>${s.name}</b>: need ${s.need}, have ${s.have}`).join('<br>')}</div></div>`:''}
+      ${ok?`<button class="btn btn-green btn-full btn-xl" style="margin-top:12px" onclick="doConfirm()">✅ Confirm Order & Deduct Stock</button>`:''}
+    </div>
+  </div>`;
+}
+
+function doConfirm(){
+  OS.customer=(document.getElementById('oc-search')||{}).value||OS.customer;
+  OS.jobCard=(document.getElementById('ojc')||{}).value||'';
+  OS.approvedBy=(document.getElementById('oab')||{}).value||'';
+  OS.madeBy=(document.getElementById('omb')||{}).value||'';
+  OS.dispatchThrough=(document.getElementById('odt')||{}).value||'';
+  OS.sell=(document.getElementById('os')||{}).value||'';
+  OS.notes=(document.getElementById('on')||{}).value||'';
+  const rawDate=(document.getElementById('odate')||{}).value||new Date().toISOString().slice(0,10);
+  const orderDate=new Date(rawDate).toLocaleDateString('en-IN');
+  const orderTs=new Date(rawDate).getTime()||Date.now();
+  const totalNeeded={};
+  OS.items.forEach(it=>{
+    const sizes=it.sizes&&it.sizes.length?it.sizes:[{w:it.w||'',h:it.h||'',wUnit:it.wUnit||'mtr',hUnit:it.hUnit||'mtr'}];
+    sizes.forEach(sz=>{
+      const wm=toMtr(sz.w,sz.wUnit||'mtr');
+      const hm=toMtr(sz.h,sz.hUnit||'mtr');
+      if(!wm||!hm)return;
+      const needed=calcMats(it.bt,it.fab,wm,hm,1);
+      Object.entries(needed).forEach(([id,n])=>{totalNeeded[id]=r2((totalNeeded[id]||0)+n);});
+    });
+  });
+  const short=Object.entries(totalNeeded).filter(([id,need])=>{const m=gm(id);return m&&m.qty<need;});
+  if(short.length>0){toast('Stock still insufficient','e');return;}
+
+  // Deduct stock
+  S.mats=S.mats.map(m=>{const u=totalNeeded[m.id]||0;return{...m,qty:r2(Math.max(0,m.qty-u))};});
+
+  // ── CUT FABRIC EXECUTION ──
+  // Algorithm (per spec):
+  //   STEP 1: Find best-fit piece (smallest area that fits w × h)
+  //   STEP 2: If found → mark used, generate up to 2 leftovers:
+  //     Right:  (pieceW - w) × h         [only if > 0]
+  //     Bottom: pieceW × (pieceH - h)    [only if > 0]
+  //   STEP 3: If not found → cut from fresh roll, leftover = (rollW - w) × rollH
+  S.cutFab=S.cutFab||[];
+  // Track which cut piece IDs we've already used in this order (one piece per size)
+  const usedCutIds=new Set();
+
+  OS.items.forEach(it=>{
+    const fabMat=gm(it.fab);
+    if(!fabMat||fabMat.cat!=='fabric')return;
+    const sizes=it.sizes&&it.sizes.length?it.sizes:[{w:it.w||'',h:it.h||'',wUnit:it.wUnit||'mtr',hUnit:it.hUnit||'mtr'}];
+    const fabName=fabMat.name.replace('Fabric – ','').replace('Fabric-','');
+
+    sizes.forEach(sz=>{
+      const blindW=toMtr(sz.w,sz.wUnit||'mtr');
+      const blindH=toMtr(sz.h,sz.hUnit||'mtr');
+      if(!blindW||!blindH)return;
+
+      // STEP 1: Find best-fit cut piece (smallest area, not already used this order)
+      const available=S.cutFab.filter(c=>
+        c.fabId===it.fab&&
+        c.status==='available'&&
+        !usedCutIds.has(c.id)&&
+        parseFloat(c.w)>=blindW&&
+        parseFloat(c.h)>=blindH
+      );
+      const best=available.length
+        ? available.slice().sort((a,b)=>(parseFloat(a.w)*parseFloat(a.h))-(parseFloat(b.w)*parseFloat(b.h)))[0]
+        : null;
+
+      if(best){
+        // STEP 2: Mark piece used
+        usedCutIds.add(best.id);
+        S.cutFab=S.cutFab.map(c=>c.id===best.id
+          ?{...c,status:'used',usedDate:td(),usedFor:OS.customer,usedJobCard:OS.jobCard||'',usedW:blindW,usedH:blindH}
+          :c
+        );
+        const bW=parseFloat(best.w), bH=parseFloat(best.h);
+
+        // Right leftover: (pieceW - blindW) × blindH
+        const rightW=r2(bW-blindW);
+        if(rightW>0){
+          S.cutFab.push({
+            id:uid(),ts:Date.now(),date:td(),
+            fabId:it.fab,fabName,
+            w:rightW, h:blindH,
+            sqm:r2(rightW*blindH),
+            fromJobCard:OS.jobCard||'',fromCustomer:OS.customer,
+            status:'available',
+            notes:`Right strip from ${bW}m×${bH}m piece cut for ${blindW}m×${blindH}m blind`,
+            createdBy:CU.name
+          });
+        }
+        // Bottom leftover: pieceW × (pieceH - blindH)
+        const botH=r2(bH-blindH);
+        if(botH>0){
+          S.cutFab.push({
+            id:uid(),ts:Date.now(),date:td(),
+            fabId:it.fab,fabName,
+            w:bW, h:botH,
+            sqm:r2(bW*botH),
+            fromJobCard:OS.jobCard||'',fromCustomer:OS.customer,
+            status:'available',
+            notes:`Bottom strip from ${bW}m×${bH}m piece cut for ${blindW}m×${blindH}m blind`,
+            createdBy:CU.name
+          });
+        }
+
+      } else {
+        // STEP 3: No piece fits — cut from fresh roll
+        const lastStock=[...S.stocks].reverse().find(s=>s.matId===it.fab&&s.rollW&&s.rollH);
+        if(!lastStock)return;
+        const rollW=parseFloat(lastStock.rollW);
+        const rollH=parseFloat(lastStock.rollH);
+        if(!rollW||!rollH)return;
+
+        // Right leftover from roll: (rollW - blindW) × blindH
+        const rightW=r2(rollW-blindW);
+        if(rightW>0){
+          S.cutFab.push({
+            id:uid(),ts:Date.now(),date:td(),
+            fabId:it.fab,fabName,
+            w:rightW, h:blindH,
+            sqm:r2(rightW*blindH),
+            fromJobCard:OS.jobCard||'',fromCustomer:OS.customer,
+            rollW,rollH,blindW,blindH,
+            status:'available',
+            notes:`Right strip: roll ${rollW}m×${rollH}m, cut ${blindW}m×${blindH}m blind. Right: ${rightW}m×${blindH}m`,
+            createdBy:CU.name
+          });
+        }
+        // Bottom leftover from roll: rollW × (rollH - blindH)
+        const botH=r2(rollH-blindH);
+        if(botH>0){
+          S.cutFab.push({
+            id:uid(),ts:Date.now(),date:td(),
+            fabId:it.fab,fabName,
+            w:rollW, h:botH,
+            sqm:r2(rollW*botH),
+            fromJobCard:OS.jobCard||'',fromCustomer:OS.customer,
+            rollW,rollH,blindW,blindH,
+            status:'available',
+            notes:`Bottom strip: roll ${rollW}m×${rollH}m, cut ${blindW}m×${blindH}m blind. Bottom: ${rollW}m×${botH}m`,
+            createdBy:CU.name
+          });
+        }
+      }
+    });
+  });
+
+  const orderId=uid();
+  S.orders.push({
+    id:orderId,ts:orderTs,date:orderDate,time:tn(),
+    customer:OS.customer||'—',
+    items:OS.items.map(it=>{
+      const sizes=it.sizes&&it.sizes.length?it.sizes:[{w:it.w||'',h:it.h||'',wUnit:it.wUnit||'mtr',hUnit:it.hUnit||'mtr'}];
+      const totalSqm=r2(sizes.reduce((s,sz)=>{const wm=toMtr(sz.w,sz.wUnit||'mtr');const hm=toMtr(sz.h,sz.hUnit||'mtr');return s+wm*hm;},0));
+      return{...it,sizes,sqm:totalSqm,wMtr:toMtr(it.w,it.wUnit||'mtr'),hMtr:toMtr(it.h,it.hUnit||'mtr')};
+    }),
+    bt:OS.items[0].bt,fabric:OS.items[0].fab,
+    w:toMtr(OS.items[0].w,OS.items[0].wUnit||'mtr'),
+    h:toMtr(OS.items[0].h,OS.items[0].hUnit||'mtr'),
+    qty:OS.items.length,
+    sell:parseFloat(OS.sell)||0,notes:OS.notes,
+    dispatchThrough:OS.dispatchThrough||'',
+    approvedBy:OS.approvedBy||CU.name,createdBy:CU.name,
+    jobCard:OS.jobCard||'',madeBy:OS.madeBy||'',
+    status:'Pending',mats:totalNeeded,
+  });
+
+  // Update last order date in client record
+  if(OS.customer){
+    S.clients=(S.clients||[]).map(c=>c.name===OS.customer?{...c,lastOrder:td(),orderCount:(c.orderCount||0)+1}:c);
+  }
+
+  saveS();
+  OS={customer:'',jobCard:'',approvedBy:'',madeBy:'',dispatchThrough:'',notes:'',sell:'',date:'',items:[newItem()],nextItemId:2};
+  toast(`Order confirmed! ${OS.items?OS.items.length:1} blind(s) added.`);go('orders');
+}
+
+// ══════════════════════════════════════════
+// CLIENTS
+// ══════════════════════════════════════════
+function pClients(){
+  const clients=S.clients||[];
+  return`
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+  <div style="font-size:13px;color:var(--muted)">${clients.length} part${clients.length!==1?'ies':'y'} in directory</div>
+  <button class="btn btn-blue btn-sm" onclick="openAddClient(false)">+ Add Party</button>
+</div>
+<input class="fi" id="cli-search" placeholder="🔍 Search clients..." oninput="filterClients()" style="margin-bottom:14px;width:100%;max-width:400px"/>
+<div id="cli-list">
+${clients.length?clients.map(c=>clientCard(c)).join(''):`<div class="card cp empty"><div class="empty-ic">👤</div><p>No parties yet. Add your first party.</p></div>`}
+</div>`;
+}
+
+function clientCard(c){
+  const orders=S.orders.filter(o=>o.customer===c.name);
+  return`<div class="card cp" style="margin-bottom:10px;display:grid;grid-template-columns:1fr auto;align-items:start;gap:14px">
+    <div>
+      <div style="font-weight:700;font-size:14px;margin-bottom:4px">${c.name}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted)">
+        ${c.phone?`<span>📞 ${c.phone}</span>`:''}
+        ${c.email?`<span>✉️ ${c.email}</span>`:''}
+        ${c.address?`<span>📍 ${c.address}</span>`:''}
+        ${c.gst?`<span>🏢 GST: ${c.gst}</span>`:''}
+      </div>
+      <div style="margin-top:6px;font-size:11px;color:var(--muted)">${orders.length} order${orders.length!==1?'s':''} · Last: ${c.lastOrder||'—'}</div>
+      ${c.notes?`<div style="margin-top:4px;font-size:12px;color:var(--ink)">${c.notes}</div>`:''}
+    </div>
+    <div style="display:flex;gap:6px">
+      <button class="btn btn-ghost btn-sm" onclick="editClient('${c.id}')">✏️</button>
+      <button class="btn btn-ghost btn-sm" onclick="viewClientOrders('${c.id}')">🗂️</button>
+    </div>
+  </div>`;
+}
+
+function filterClients(){
+  const q=(document.getElementById('cli-search').value||'').toLowerCase();
+  const el=document.getElementById('cli-list');
+  if(!el)return;
+  const filtered=q?(S.clients||[]).filter(c=>(c.name+c.phone+c.email+c.address+c.gst).toLowerCase().includes(q)):S.clients||[];
+  el.innerHTML=filtered.length?filtered.map(c=>clientCard(c)).join(''):`<div class="card cp empty"><div class="empty-ic">🔍</div><p>No parties match your search</p></div>`;
+}
+
+function openAddClient(fromOrder){
+  openMo('Add New Party',`
+  <div class="fg" style="gap:11px">
+    <div class="fg g2">
+      <div><label class="fl">Name *</label><input class="fi" id="cli-n" placeholder="e.g. Bageshwari Sharma"/></div>
+      <div><label class="fl">Phone</label><input class="fi" id="cli-p" placeholder="e.g. 98765 43210"/></div>
+    </div>
+    <div class="fg g2">
+      <div><label class="fl">Email</label><input class="fi" id="cli-e" placeholder="email@example.com"/></div>
+      <div><label class="fl">GST Number</label><input class="fi" id="cli-g" placeholder="Optional"/></div>
+    </div>
+    <div><label class="fl">Address</label><input class="fi" id="cli-a" placeholder="City, Area"/></div>
+    <div><label class="fl">Notes</label><input class="fi" id="cli-nt" placeholder="Any notes about this client"/></div>
+    <button class="btn btn-green btn-full" onclick="doAddClient(${fromOrder?'true':'false'})">Save Client</button>
+  </div>`);
+}
+
+function doAddClient(fromOrder){
+  const name=document.getElementById('cli-n').value.trim();
+  if(!name){toast('Name is required','e');return;}
+  const c={id:'cli_'+uid(),name,phone:document.getElementById('cli-p').value.trim(),email:document.getElementById('cli-e').value.trim(),gst:document.getElementById('cli-g').value.trim(),address:document.getElementById('cli-a').value.trim(),notes:document.getElementById('cli-nt').value.trim(),orderCount:0,lastOrder:'',createdOn:td()};
+  S.clients=S.clients||[];
+  S.clients.push(c);
+  saveS();
+  closeMo();
+  toast('Party added!');
+  if(fromOrder){
+    const inp=document.getElementById('oc-search');
+    if(inp){inp.value=name;}
+    OS.customer=name;
+  } else {
+    go('clients');
+  }
+}
+
+function editClient(id){
+  const c=(S.clients||[]).find(x=>x.id===id);if(!c)return;
+  openMo('Edit Party',`
+  <div class="fg" style="gap:11px">
+    <div class="fg g2">
+      <div><label class="fl">Name</label><input class="fi" id="ec-n" value="${c.name}"/></div>
+      <div><label class="fl">Phone</label><input class="fi" id="ec-p" value="${c.phone||''}"/></div>
+    </div>
+    <div class="fg g2">
+      <div><label class="fl">Email</label><input class="fi" id="ec-e" value="${c.email||''}"/></div>
+      <div><label class="fl">GST Number</label><input class="fi" id="ec-g" value="${c.gst||''}"/></div>
+    </div>
+    <div><label class="fl">Address</label><input class="fi" id="ec-a" value="${c.address||''}"/></div>
+    <div><label class="fl">Notes</label><input class="fi" id="ec-nt" value="${c.notes||''}"/></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-green btn-full" onclick="doEditClient('${id}')">Save</button>
+      <button class="btn btn-red btn-sm" onclick="doDelClient('${id}')">Delete</button>
+    </div>
+  </div>`);
+}
+function doEditClient(id){S.clients=(S.clients||[]).map(c=>c.id===id?{...c,name:document.getElementById('ec-n').value,phone:document.getElementById('ec-p').value,email:document.getElementById('ec-e').value,gst:document.getElementById('ec-g').value,address:document.getElementById('ec-a').value,notes:document.getElementById('ec-nt').value}:c);saveS();closeMo();toast('Party updated!');go('clients');}
+function doDelClient(id){if(!confirm('Delete client?'))return;S.clients=(S.clients||[]).filter(c=>c.id!==id);saveS();closeMo();toast('Deleted');go('clients');}
+function viewClientOrders(id){const c=(S.clients||[]).find(x=>x.id===id);if(!c)return;go('orders');setTimeout(()=>{const jcs=document.getElementById('jc-search');if(jcs){jcs.value=c.name;filterOrders();}},200);}
+
+// ══════════════════════════════════════════
+// CUT FABRIC
+// ══════════════════════════════════════════
+function pCutFab(){
+  const all=(S.cutFab||[]);
+  const avail=all.filter(c=>c.status==='available');
+  const used=all.filter(c=>c.status!=='available');
+  return`
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+  <div>
+    <div style="font-size:22px;font-weight:800">${avail.length} <span style="font-size:13px;font-weight:500;color:var(--muted)">available pieces</span></div>
+    <div style="font-size:11px;color:var(--muted);margin-top:2px">Total: ${r2(avail.reduce((s,c)=>s+(c.sqm||0),0))} m² available</div>
+  </div>
+  <button class="btn btn-blue btn-sm" onclick="openAddCutFab()">+ Log Cut Piece Manually</button>
+</div>
+${avail.length?`
+<div class="sl">✂️ Available Cut Pieces</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:18px">
+  ${avail.map(c=>cutFabCard(c,true)).join('')}
+</div>`:'<div class="card cp" style="text-align:center;color:var(--muted);padding:40px;margin-bottom:14px"><div style="font-size:32px;margin-bottom:8px">✂️</div><div>No cut pieces available.<br><span style="font-size:12px">They are auto-created when you confirm orders.</span></div></div>'}
+${used.length?`
+<div class="sl">Used / Discarded Pieces</div>
+<div class="tw"><table>
+  <thead><tr><th>Fabric</th><th>Size</th><th>m²</th><th>Status</th><th>Date</th><th>From Order</th></tr></thead>
+  <tbody>${used.map(c=>`<tr>
+    <td style="font-weight:600">${c.fabName}</td>
+    <td style="font-family:'DM Mono',monospace">${c.w}m × ${c.h}m</td>
+    <td style="font-family:'DM Mono',monospace">${c.sqm}</td>
+    <td><span class="badge ${c.status==='used'?'bg':'br'}">${c.status}</span></td>
+    <td style="color:var(--muted);font-size:11px">${c.date}</td>
+    <td style="font-size:11px;color:var(--muted)">${c.fromCustomer||'—'} ${c.fromJobCard?'· '+c.fromJobCard:''}</td>
+  </tr>`).join('')}</tbody>
+</table></div>`:''}`;
+}
+
+function cutFabCard(c,showActions){
+  const fabMat=S.mats.find(m=>m.id===c.fabId);
+  const val=fabMat?r2(c.sqm*fabMat.cost):0;
+  return`<div class="card cp" style="border:1.5px solid #fde68a;background:#fffbeb">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+      <div style="font-weight:700;font-size:13px">${c.fabName}</div>
+      <span class="badge ba">Available</span>
+    </div>
+    <div style="font-size:26px;font-weight:900;font-family:'DM Mono',monospace;color:#92400e;margin:4px 0">${c.w}m × ${c.h}m</div>
+    <div style="font-size:12px;color:#78350f;margin-bottom:6px">${c.sqm} m²${val?' · '+cur(val)+' est. value':''}</div>
+    ${c.rollW?`<div style="font-size:10px;color:#b45309;margin-bottom:4px;background:#fef3c7;padding:3px 8px;border-radius:6px;display:inline-block">From ${c.rollW}m roll · Cut: ${c.blindW}m blind → ${c.w}m left</div>`:''}
+    <div style="font-size:11px;color:var(--muted);margin-top:4px;margin-bottom:2px">Job: ${c.fromJobCard||'—'} · ${c.fromCustomer||'—'}</div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:10px">${c.date}</div>
+    ${showActions?`<div style="display:flex;gap:6px">
+      <button class="btn btn-green btn-sm" style="flex:1;font-size:11px" onclick="markCutFabUsed('${c.id}')">✓ Mark Used</button>
+      <button class="btn btn-ghost btn-sm" style="font-size:11px" onclick="editCutFab('${c.id}')">✏️</button>
+      <button class="btn btn-red btn-sm" style="font-size:11px" onclick="discardCutFab('${c.id}')">🗑</button>
+    </div>`:''}
+  </div>`;
+}
+
+function markCutFabUsed(id){S.cutFab=(S.cutFab||[]).map(c=>c.id===id?{...c,status:'used',usedDate:td()}:c);saveS();toast('Marked as used');go('cutfab');}
+function discardCutFab(id){if(!confirm('Discard this cut piece?'))return;S.cutFab=(S.cutFab||[]).map(c=>c.id===id?{...c,status:'discarded'}:c);saveS();toast('Discarded');go('cutfab');}
+
+function openAddCutFab(){
+  const fabs=S.mats.filter(m=>m.cat==='fabric');
+  openMo('Log Cut Piece',`
+  <div class="fg" style="gap:11px">
+    <div><label class="fl">Fabric</label>
+      <select class="fi" id="cf-fab">${fabs.map(m=>`<option value="${m.id}">${m.name.replace('Fabric – ','')}</option>`).join('')}</select>
+    </div>
+    <div class="fg g2">
+      <div><label class="fl">Width (mtr)</label><input class="fi" id="cf-w" type="number" step="0.01" placeholder="e.g. 1.20" oninput="calcCfSqm()"/></div>
+      <div><label class="fl">Height (mtr)</label><input class="fi" id="cf-h" type="number" step="0.01" placeholder="e.g. 3.00" oninput="calcCfSqm()"/></div>
+    </div>
+    <div id="cf-sqm" style="font-size:12px;color:var(--muted);font-family:'DM Mono',monospace"></div>
+    <div><label class="fl">Notes</label><input class="fi" id="cf-notes" placeholder="Any notes"/></div>
+    <button class="btn btn-green btn-full" onclick="doAddCutFab()">Save Cut Piece</button>
+  </div>`);
+}
+function calcCfSqm(){const w=parseFloat(document.getElementById('cf-w').value)||0,h=parseFloat(document.getElementById('cf-h').value)||0;const el=document.getElementById('cf-sqm');if(el)el.textContent=w&&h?`${r2(w*h)} m²`:'';}
+function doAddCutFab(){
+  const fabId=document.getElementById('cf-fab').value;
+  const w=parseFloat(document.getElementById('cf-w').value);
+  const h=parseFloat(document.getElementById('cf-h').value);
+  if(!w||!h){toast('Enter width and height','e');return;}
+  const fabMat=gm(fabId);
+  S.cutFab=S.cutFab||[];
+  S.cutFab.push({id:uid(),ts:Date.now(),date:td(),fabId,fabName:(fabMat?fabMat.name:'').replace('Fabric – ','').replace('Fabric-',''),w,h,sqm:r2(w*h),status:'available',notes:document.getElementById('cf-notes').value,fromCustomer:'Manual',fromJobCard:'',createdBy:CU.name});
+  saveS();closeMo();toast('Cut piece logged!');go('cutfab');
+}
+function editCutFab(id){
+  const c=(S.cutFab||[]).find(x=>x.id===id);if(!c)return;
+  openMo('Edit Cut Piece',`
+  <div class="fg" style="gap:11px">
+    <div class="fg g2">
+      <div><label class="fl">Width (mtr)</label><input class="fi" id="ecf-w" type="number" step="0.01" value="${c.w}"/></div>
+      <div><label class="fl">Height (mtr)</label><input class="fi" id="ecf-h" type="number" step="0.01" value="${c.h}"/></div>
+    </div>
+    <div><label class="fl">Notes</label><input class="fi" id="ecf-n" value="${c.notes||''}"/></div>
+    <button class="btn btn-green btn-full" onclick="doEditCutFab('${id}')">Save</button>
+  </div>`);
+}
+function doEditCutFab(id){
+  const w=parseFloat(document.getElementById('ecf-w').value);
+  const h=parseFloat(document.getElementById('ecf-h').value);
+  S.cutFab=(S.cutFab||[]).map(c=>c.id===id?{...c,w,h,sqm:r2(w*h),notes:document.getElementById('ecf-n').value}:c);
+  saveS();closeMo();toast('Updated!');go('cutfab');
+}
+
+// ══════════════════════════════════════════
+// RESTOCK
+// ══════════════════════════════════════════
+// ── ADD STOCK — multi-row state ──
+let RS={rows:[{id:1,matId:'',matName:'',qty:'',rollW:'',rollH:'',cost:''}],nextRowId:2,supplier:'',inv:'',date:new Date().toISOString().slice(0,10),checkedBy:'',notes:'',cat:'fabric'};
+function newStockRow(){return{id:RS.nextRowId++,matId:'',matName:'',qty:'',rollW:'',rollH:'',cost:''};}
+
+function pRestock(){
+  const low=S.mats.filter(m=>m.reorder>0&&m.qty<=m.reorder);
+  return`
+<div style="max-width:700px">
+  ${low.length?`<div class="alert aw"><span>⚠️</span><div><b>${low.length} item${low.length>1?'s':''} need restocking:</b><br><span style="font-size:12px">${low.map(m=>`${m.name} (${m.qty} ${m.unit})`).join(' · ')}</span></div></div>`:''}
+  <div class="card cp" style="margin-bottom:14px">
+    <div class="ct" style="margin-bottom:14px">📦 Log Incoming Stock</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px">
+      <div><label class="fl">Product Type</label>
+        <select class="fi" id="rcat" onchange="RS.cat=this.value;restockRenderRows()">
+          <option value="fabric" ${RS.cat==='fabric'?'selected':''}>🧵 Fabric</option>
+          <option value="hardware" ${RS.cat==='hardware'?'selected':''}>🔩 Hardware</option>
+          <option value="print" ${RS.cat==='print'?'selected':''}>🖨️ Print Consumables</option>
+        </select>
+      </div>
+      <div>
+        <label class="fl">Supplier (Party)</label>
+        <div style="position:relative">
+          <input class="fi" id="rs" placeholder="Search party / supplier..." autocomplete="off"
+            value="${RS.supplier}"
+            oninput="filterSupplierDrop(this.value)"
+            onfocus="filterSupplierDrop(this.value)"
+            onblur="setTimeout(()=>{const d=document.getElementById('rs-drop');if(d)d.style.display='none';},250)"
+            style="width:100%"/>
+          <div id="rs-drop" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1.5px solid var(--blue);border-radius:0 0 10px 10px;max-height:180px;overflow-y:auto;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.12)"></div>
+        </div>
+      </div>
+      <div><label class="fl">Invoice Number</label><input class="fi" id="ri" placeholder="e.g. INV-001" value="${RS.inv}" oninput="RS.inv=this.value"/></div>
+      <div><label class="fl">📅 Purchase Date</label><input class="fi" id="rdate" type="date" value="${RS.date}" oninput="RS.date=this.value"/></div>
+      <div><label class="fl">Checked By</label><input class="fi" id="rcb" value="${RS.checkedBy||CU.name}" oninput="RS.checkedBy=this.value"/></div>
+      <div><label class="fl">Notes</label><input class="fi" id="rn" placeholder="Any notes..." value="${RS.notes}" oninput="RS.notes=this.value"/></div>
+    </div>
+
+    <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:8px">Items Received</div>
+    <div id="rs-rows">
+      ${RS.rows.map((row,i)=>renderStockRow(row,i)).join('')}
+    </div>
+    <div style="display:flex;gap:10px;margin-top:10px;margin-bottom:16px">
+      <button class="btn btn-ghost btn-sm" onclick="addStockRow()" style="border-color:var(--blue);color:var(--blue)">＋ Add Another Product</button>
+    </div>
+    <button class="btn btn-green btn-full btn-xl" onclick="doRestock()">✅ Add All to Stock</button>
+  </div>
+  ${S.stocks.length?`<div class="sl">Recent Additions</div>
+  <div class="card" style="overflow:hidden">
+    ${[...S.stocks].reverse().slice(0,5).map((r,i)=>`
+    <div style="display:flex;align-items:center;gap:11px;padding:10px 15px;${i>0?'border-top:1px solid var(--line)':''}">
+      <div style="width:30px;height:30px;background:var(--green-l);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0">📥</div>
+      <div style="flex:1"><div style="font-weight:600;font-size:12px">${r.matName}</div>
+        <div style="font-size:11px;color:var(--muted)">+${r.qty} ${r.unit}${r.rollW?` · ${r.rollW}m × ${r.rollH}m`:''}${r.supplier?' · '+r.supplier:''}${r.cost?' · '+cur(r.cost):''}${r.checkedBy?' · ✓'+r.checkedBy:''}</div>
+      </div>
+      <div style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace">${r.date}</div>
+    </div>`).join('')}
+  </div>`:''}
+</div>`;
+}
+
+function renderStockRow(row,i){
+  const isFab=RS.cat==='fabric';
+  const mats=S.mats.filter(m=>m.cat===RS.cat);
+  const sqft_preview=isFab&&row.rollW&&row.rollH&&row.qty?`<span style="font-size:11px;color:#4338ca;font-weight:600;margin-left:6px">${r2(parseFloat(row.rollW)*parseFloat(row.rollH))}m²/roll · ${r2(parseFloat(row.rollW)*parseFloat(row.rollH)*parseFloat(row.qty))}m² total</span>`:'';
+  return`<div style="background:${i%2===0?'#f8fafc':'#fff'};border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px;position:relative" id="sr-${row.id}">
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px">
+      <span style="font-size:11px;font-weight:700;color:var(--muted);min-width:20px">#${i+1}</span>
+      <div style="flex:1;position:relative">
+        <input class="fi" placeholder="Search and select product…" autocomplete="off"
+          value="${row.matName}"
+          oninput="filterStockRowSearch(${row.id},this.value)"
+          onfocus="filterStockRowSearch(${row.id},this.value)"
+          onblur="setTimeout(()=>{const d=document.getElementById('srd-${row.id}');if(d)d.style.display='none';},200)"
+          style="width:100%;font-weight:600"/>
+        <div id="srd-${row.id}" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1.5px solid var(--blue);border-radius:0 0 10px 10px;max-height:200px;overflow-y:auto;z-index:300;box-shadow:0 8px 24px rgba(0,0,0,.12)"></div>
+      </div>
+      ${RS.rows.length>1?`<button onclick="removeStockRow(${row.id})" style="background:none;border:none;color:#ccc;font-size:18px;cursor:pointer;padding:0 4px;flex-shrink:0" title="Remove">✕</button>`:''}
+    </div>
+    <div style="display:grid;grid-template-columns:${isFab?'1fr 1fr 1fr 1fr':'1fr 1fr'};gap:8px;align-items:end">
+      <div>
+        <label class="fl">${isFab?'No. of Rolls':'Qty'}</label>
+        <input class="fi ye" type="number" step="${isFab?'1':'0.1'}" min="${isFab?'1':'0.01'}" placeholder="${isFab?'e.g. 15':'e.g. 500'}"
+          value="${row.qty}"
+          oninput="updStockRow(${row.id},'qty',this.value)"
+          style="font-size:18px;font-weight:800;font-family:'DM Mono',monospace"/>
+      </div>
+      ${isFab?`
+      <div>
+        <label class="fl">Roll Width (mtr)</label>
+        <input class="fi" type="number" step="0.01" placeholder="e.g. 1.5" value="${row.rollW}"
+          oninput="updStockRow(${row.id},'rollW',this.value)"
+          style="border-color:#c7d7fe"/>
+      </div>
+      <div>
+        <label class="fl">Roll Height/Length (mtr)</label>
+        <input class="fi" type="number" step="0.01" placeholder="e.g. 50" value="${row.rollH}"
+          oninput="updStockRow(${row.id},'rollH',this.value)"
+          style="border-color:#c7d7fe"/>
+      </div>`:''}
+      <div>
+        <label class="fl">Cost ₹ (this item)</label>
+        <input class="fi" type="number" min="0" placeholder="Amount" value="${row.cost}"
+          oninput="updStockRow(${row.id},'cost',this.value)"/>
+      </div>
+    </div>
+    ${sqft_preview?`<div style="margin-top:6px">${sqft_preview}</div>`:''}
+  </div>`;
+}
+
+function filterStockRowSearch(rowId,q){
+  const mats=S.mats.filter(m=>m.cat===RS.cat);
+  const ql=(q||'').toLowerCase().trim();
+  const filtered=ql?mats.filter(m=>m.name.toLowerCase().includes(ql)):mats;
+  const drop=document.getElementById(`srd-${rowId}`);
+  if(!drop)return;
+  if(!filtered.length){
+    drop.innerHTML=`<div style="padding:10px 13px;font-size:12px;color:var(--muted)">No products found</div>`;
+    drop.style.display='block';
+    return;
+  }
+  // Use index into S.mats — safe integer, no string encoding issues
+  drop.innerHTML=filtered.map(m=>{
+    const matIdx=S.mats.indexOf(m);
+    const lo=m.reorder>0&&m.qty<=m.reorder;
+    return`<div onmousedown="pickStockRowMat(${rowId},${matIdx})"
+      style="padding:9px 13px;cursor:pointer;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center"
+      onmouseover="this.style.background='#f0f4ff'" onmouseout="this.style.background=''">
+      <div>
+        <div style="font-size:13px;font-weight:600">${m.name.replace('Fabric – ','').replace('Fabric-','')}</div>
+        <div style="font-size:11px;color:var(--muted)">${m.cat} · ${m.unit}</div>
+      </div>
+      <div style="text-align:right;font-size:11px">
+        <div style="font-family:'DM Mono',monospace;font-weight:700;color:${lo?'var(--red)':'var(--green)'}">${m.qty} ${m.unit}</div>
+        ${lo?'<div style="color:var(--red);font-size:10px">⚠️ Low</div>':''}
+      </div>
+    </div>`;
+  }).join('');
+  drop.style.display='block';
+}
+
+function pickStockRowMat(rowId,matIdx){
+  const m=S.mats[matIdx];
+  if(!m)return;
+  const displayName=m.name.replace('Fabric – ','').replace('Fabric-','');
+  RS.rows=RS.rows.map(r=>r.id===rowId?{...r,matId:m.id,matName:displayName}:r);
+  const drop=document.getElementById(`srd-${rowId}`);
+  if(drop)drop.style.display='none';
+  // Update input value directly — no re-render needed
+  const container=document.getElementById(`sr-${rowId}`);
+  if(container){
+    const inp=container.querySelector('input.fi:not([type="number"])');
+    if(inp)inp.value=displayName;
+  }
+  restockRenderRows();
+}
+
+function updStockRow(rowId,field,val){
+  RS.rows=RS.rows.map(r=>r.id===rowId?{...r,[field]:val}:r);
+  // Only update the sqm preview span without full re-render
+  const row=RS.rows.find(r=>r.id===rowId);
+  if(!row)return;
+  const cont=document.getElementById(`sr-${rowId}`);
+  if(!cont)return;
+  const isFab=RS.cat==='fabric';
+  if(isFab){
+    const existing=cont.querySelector('[style*="color:#4338ca"]');
+    const sqPreview=row.rollW&&row.rollH&&row.qty?
+      `${r2(parseFloat(row.rollW)*parseFloat(row.rollH))}m²/roll · ${r2(parseFloat(row.rollW)*parseFloat(row.rollH)*parseFloat(row.qty))}m² total`:'';
+    if(existing){existing.textContent=sqPreview;}
+    else if(sqPreview){
+      const div=document.createElement('div');
+      div.style.marginTop='6px';
+      div.innerHTML=`<span style="font-size:11px;color:#4338ca;font-weight:600;margin-left:6px">${sqPreview}</span>`;
+      cont.appendChild(div);
+    }
+  }
+}
+
+function addStockRow(){
+  RS.rows.push(newStockRow());
+  restockRenderRows();
+}
+
+function removeStockRow(rowId){
+  if(RS.rows.length<=1)return;
+  RS.rows=RS.rows.filter(r=>r.id!==rowId);
+  restockRenderRows();
+}
+
+function restockRenderRows(){
+  const el=document.getElementById('rs-rows');
+  if(el)el.innerHTML=RS.rows.map((row,i)=>renderStockRow(row,i)).join('');
+}
+
+function doRestock(){
+  RS.supplier=(document.getElementById('rs')||{}).value||RS.supplier||'';
+  RS.inv=(document.getElementById('ri')||{}).value||RS.inv||'';
+  RS.notes=(document.getElementById('rn')||{}).value||RS.notes||'';
+  RS.checkedBy=(document.getElementById('rcb')||{}).value||CU.name;
+  const rawDate=(document.getElementById('rdate')||{}).value||RS.date||new Date().toISOString().slice(0,10);
+  const stockDate=new Date(rawDate).toLocaleDateString('en-IN');
+  const stockTs=new Date(rawDate).getTime()||Date.now();
+  const isFab=RS.cat==='fabric';
+  const validRows=RS.rows.filter(r=>r.matId&&r.qty&&parseFloat(r.qty)>0);
+  if(!validRows.length){toast('Select at least one product with a quantity','e');return;}
+  const invalidFab=isFab&&validRows.find(r=>!parseFloat(r.rollW)||!parseFloat(r.rollH));
+  if(invalidFab){toast('Enter roll width and height for all fabric rows','e');return;}
+  let addedCount=0;
+  validRows.forEach(row=>{
+    const m=gm(row.matId);if(!m)return;
+    const qty=parseFloat(row.qty);
+    const rollW=isFab?parseFloat(row.rollW)||0:0;
+    const rollH=isFab?parseFloat(row.rollH)||0:0;
+    S.mats=S.mats.map(x=>x.id===row.matId?{...x,qty:r2(x.qty+qty)}:x);
+    S.stocks.push({id:uid(),ts:stockTs,date:stockDate,time:tn(),matId:row.matId,matName:m.name,unit:m.unit,qty,cost:parseFloat(row.cost)||0,supplier:RS.supplier,inv:RS.inv,checkedBy:RS.checkedBy,notes:RS.notes,addedBy:CU.name,...(isFab&&rollW&&rollH?{rollW,rollH,rollSqft:r2(rollW*rollH*qty)}:{})});
+    addedCount++;
+  });
+  saveS();
+  toast(`✅ ${addedCount} product${addedCount>1?'s':''} added to stock!`);
+  RS={rows:[{id:1,matId:'',matName:'',qty:'',rollW:'',rollH:'',cost:''}],nextRowId:2,supplier:RS.supplier,inv:'',date:rawDate,checkedBy:RS.checkedBy,notes:'',cat:RS.cat};
+  go('restock');
+}
+
+// ══════════════════════════════════════════
+// STOCK MASTER
+// ══════════════════════════════════════════
+function pStock(){
+  const all=S.mats;
+  const tv=all.reduce((s,m)=>s+m.qty*m.cost,0);
+  return`
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+  <div><div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)">Total Stock Value</div><div style="font-size:24px;font-weight:800;letter-spacing:-.5px">${cur(tv)}</div></div>
+  <div style="display:flex;gap:8px">
+    <button class="btn btn-ghost btn-sm" onclick="go('restock')">+ Add Stock</button>
+    <button class="btn btn-blue btn-sm" onclick="openAddMat()">+ New Material</button>
+  </div>
+</div>
+<div style="position:relative;margin-bottom:18px">
+  <input id="stk-search" class="fi" placeholder="🔍 Search any material — fabric, hardware, ink, cord..." oninput="filterStock()" style="padding-left:14px;font-size:13px;width:100%;box-sizing:border-box"/>
+  <div id="stk-count" style="font-size:11px;color:var(--muted);margin-top:5px;padding-left:2px">${all.length} materials total</div>
+</div>
+<div id="stk-results">
+  ${renderStockSections(all,'')}
+</div>`;
+}
+
+function filterStock(){
+  const q=(document.getElementById('stk-search').value||'').toLowerCase().trim();
+  const all=S.mats;
+  const filtered=q?all.filter(m=>m.name.toLowerCase().includes(q)||m.unit.toLowerCase().includes(q)||(m.cat||'').toLowerCase().includes(q)):all;
+  const el=document.getElementById('stk-results');
+  const ct=document.getElementById('stk-count');
+  if(el) el.innerHTML=renderStockSections(filtered,q);
+  if(ct) ct.textContent=q?`${filtered.length} of ${all.length} materials`:`${all.length} materials total`;
+}
+
+function renderStockSections(mats,q){
+  const fabs=mats.filter(m=>m.cat==='fabric');
+  const hw=mats.filter(m=>m.cat==='hardware');
+  const print=mats.filter(m=>m.cat==='print');
+  const other=mats.filter(m=>!['fabric','hardware','print'].includes(m.cat||''));
+  
+  function fabCard(m){
+    const s=mSt(m);const lo=m.reorder>0&&m.qty<=m.reorder;
+    const rolls=[...S.stocks].filter(r=>r.matId===m.id&&r.rollW&&r.rollH);
+    const cuts=(S.cutFab||[]).filter(c=>c.fabId===m.id&&c.status==='available');
+    // Compute derived totals from roll records
+    const totalSqm=r2(rolls.reduce((s,r)=>s+r2(r.rollW*r.rollH*(r.qty||1)),0));
+    const totalW=r2(rolls.reduce((s,r)=>s+(parseFloat(r.rollW)||0)*(r.qty||1),0));
+    const totalH=r2(rolls.reduce((s,r)=>s+(parseFloat(r.rollH)||0)*(r.qty||1),0));
+    return`<div class="fc ${lo?'low':''}" style="min-width:0">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+        <div style="font-size:11px;font-weight:700;color:var(--muted);line-height:1.4;flex:1;margin-right:6px">${m.name.replace('Fabric – ','').replace('Fabric-','')}</div>
+        <span class="badge ${s.cls}" style="font-size:9px;flex-shrink:0">${s.label}</span>
+      </div>
+
+      <div style="font-size:28px;font-weight:900;color:${s.col};font-family:'DM Mono',monospace;line-height:1">${m.qty} <span style="font-size:12px;font-weight:600;color:var(--muted)">rolls</span></div>
+
+      ${rolls.length?`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:8px 0;padding:8px;background:#f0f4ff;border-radius:9px;text-align:center">
+        <div><div style="font-size:16px;font-weight:800;font-family:'DM Mono',monospace;color:var(--blue)">${totalSqm}</div><div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px">Total m²</div></div>
+        <div><div style="font-size:16px;font-weight:800;font-family:'DM Mono',monospace;color:var(--blue)">${totalW}m</div><div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px">Total Width</div></div>
+        <div><div style="font-size:16px;font-weight:800;font-family:'DM Mono',monospace;color:var(--blue)">${totalH}m</div><div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px">Total Height</div></div>
+      </div>`:''}
+
+      <div class="prog" style="margin-bottom:8px"><div class="pf" style="width:${s.pct}%;background:${s.col}"></div></div>
+
+      ${rolls.length?`
+      <div style="margin-bottom:8px">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:5px">📦 Roll Breakdown</div>
+        ${rolls.map(r=>`
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:#f8fafc;border-radius:7px;margin-bottom:3px">
+          <div style="font-family:'DM Mono',monospace;font-size:12px;font-weight:700;color:var(--blue)">${r.rollW}m × ${r.rollH}m</div>
+          <div style="font-size:10px;color:var(--muted)">${r.qty||1} roll${(r.qty||1)>1?'s':''} · ${r2(r.rollW*r.rollH*(r.qty||1))} m²</div>
+        </div>`).join('')}
+      </div>`:`<div style="font-size:11px;color:var(--muted);margin-bottom:8px;padding:7px 8px;background:#f8fafc;border-radius:7px;line-height:1.5">No roll dimensions logged yet.<br><span style="font-size:10px">Log stock with width × height to see totals.</span></div>`}
+
+      ${cuts.length?`
+      <div style="margin-bottom:8px">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#92400e;margin-bottom:5px">✂️ Cut Pieces (${cuts.length})</div>
+        ${cuts.map(c=>`
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:#fffbeb;border:1px solid #fde68a;border-radius:7px;margin-bottom:3px">
+          <div style="font-family:'DM Mono',monospace;font-size:12px;font-weight:700;color:#92400e">${c.w}m × ${c.h}m</div>
+          <div style="font-size:10px;color:#78350f">${c.sqm} m²</div>
+        </div>`).join('')}
+      </div>`:''}
+
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:9px"><span>Reorder at ${m.reorder} rolls</span><span>₹${m.cost}/roll</span></div>
+      <button class="btn btn-ghost btn-sm" style="width:100%;font-size:11px" onclick="openEditReorder('${m.id}')">✏️ Set Reorder Level</button>
+    </div>`;
+  }
+
+  function hwRows(list){
+    return list.map(m=>{const s=mSt(m);return`<tr>
+      <td style="font-weight:600">${m.name}</td>
+      <td style="color:var(--muted)">${m.unit}</td>
+      <td style="font-size:16px;font-weight:800;color:${s.col};font-family:'DM Mono',monospace">${m.qty.toLocaleString()}</td>
+      <td style="color:var(--muted);font-family:'DM Mono',monospace">${m.reorder||'—'}</td>
+      <td><span class="badge ${s.cls}">${s.label}</span></td>
+      <td style="color:var(--muted)">₹${m.cost}</td>
+      <td style="font-weight:600">${cur(m.qty*m.cost)}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="openEditReorder('${m.id}')" title="Set reorder level">📊</button></td>
+    </tr>`;}).join('')
+  }
+
+  function hwTable(list,title,icon){
+    if(!list.length)return'';
+    return`<div class="sl">${icon} ${title}</div>
+    <div class="tw"><table>
+      <thead><tr><th>Material</th><th>Unit</th><th>Stock</th><th>Reorder At</th><th>Status</th><th>Cost ₹</th><th>Value</th><th></th></tr></thead>
+      <tbody>${hwRows(list)}</tbody>
+    </table></div>`;
+  }
+
+  const noResults=!fabs.length&&!hw.length&&!print.length&&!other.length;
+  return(
+    (fabs.length?`<div class="sl">🧵 Fabric Rolls</div><div class="fg2">${fabs.map(fabCard).join('')}</div>`:'') +
+    hwTable(hw,'Hardware & Components','🔩') +
+    hwTable(print,'Print Consumables','🖨️') +
+    hwTable(other,'Other Materials','📦') +
+    (noResults?`<div class="card cp empty"><div class="empty-ic">🔍</div><p>No materials match your search</p></div>`:'')
+  );
+}
+
+function adjStock(id,delta){
+  S.mats=S.mats.map(m=>m.id===id?{...m,qty:r2(Math.max(0,m.qty+delta))}:m);
+  saveS();rPage();
+}
+
+function openEditReorder(id){
+  const m=gm(id);
+  openMo('Set Reorder Level: '+m.name.replace('Fabric – ',''),`
+  <div class="fg" style="gap:12px">
+    <div style="background:#f8fafc;border-radius:10px;padding:12px;font-size:12px;color:var(--muted)">
+      <div style="font-weight:700;color:var(--ink);margin-bottom:4px">${m.name}</div>
+      <div>Current stock: <b style="color:var(--ink)">${m.qty} ${m.unit}</b> · Cost: ₹${m.cost}/${m.unit}</div>
+    </div>
+    <div><label class="fl">Reorder Level (${m.unit})</label>
+      <input class="fi ye" id="er" type="number" step="1" value="${m.reorder}" placeholder="0 = no alert" style="font-size:22px;font-weight:900;font-family:'DM Mono',monospace"/>
+      <div style="font-size:11px;color:var(--muted);margin-top:4px">You'll get a low stock warning when stock falls to or below this level.</div>
+    </div>
+    <button class="btn btn-blue btn-full" onclick="doEditReorder('${id}')">Save Reorder Level</button>
+  </div>`);
+}
+function doEditReorder(id){
+  S.mats=S.mats.map(m=>m.id===id?{...m,reorder:parseFloat(document.getElementById('er').value)||0}:m);
+  saveS();closeMo();toast('Reorder level updated!');go('stock');
+}
+
+function openMatEdit(id){
+  const m=gm(id);if(!m)return;
+  openMo('Edit Material: '+m.name.replace('Fabric – ',''),`
+  <div class="fg" style="gap:12px">
+    <div><label class="fl">Material Name</label><input class="fi" id="men" value="${m.name}"/></div>
+    <div class="fg g2">
+      <div><label class="fl">Category</label>
+        <select class="fi" id="mecat">
+          <option value="fabric" ${m.cat==='fabric'?'selected':''}>Fabric</option>
+          <option value="hardware" ${m.cat==='hardware'?'selected':''}>Hardware</option>
+          <option value="print" ${m.cat==='print'?'selected':''}>Print Consumable</option>
+        </select>
+      </div>
+      <div><label class="fl">Unit</label>
+        <select class="fi" id="meunit">
+          ${['rolls','sqm','mtr','ft','pcs','ml','pairs','packs','kg'].map(u=>`<option ${m.unit===u?'selected':''}>${u}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="fg g2">
+      <div><label class="fl">Cost per ${m.unit} ₹</label><input class="fi" id="mecost" type="number" step="0.01" value="${m.cost}"/></div>
+      <div><label class="fl">Reorder Level</label><input class="fi" id="meer" type="number" value="${m.reorder}"/></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-green btn-full" onclick="doMatEdit('${id}')">Save</button>
+      <button class="btn btn-red btn-sm" onclick="doMatDel('${id}')">Delete</button>
+    </div>
+  </div>`);
+}
+function doMatEdit(id){
+  S.mats=S.mats.map(m=>m.id===id?{...m,
+    name:document.getElementById('men').value||m.name,
+    cat:document.getElementById('mecat').value,
+    unit:document.getElementById('meunit').value,
+    cost:parseFloat(document.getElementById('mecost').value)||0,
+    reorder:parseFloat(document.getElementById('meer').value)||0
+  }:m);
+  saveS();closeMo();toast('Material updated!');switchMT('list',document.getElementById('itab-ml'));
+}
+function doMatDel(id){
+  if(!confirm('Delete this material? This cannot be undone.'))return;
+  S.mats=S.mats.filter(m=>m.id!==id);
+  saveS();closeMo();toast('Deleted');switchMT('list',document.getElementById('itab-ml'));
+}
+
+function openAddMat(){
+  openMo('Add New Material',`
+  <div class="fg" style="gap:12px">
+    <div><label class="fl">Name</label><input class="fi" id="nn" placeholder="e.g. Motor Drive Unit"/></div>
+    <div class="fg g2">
+      <div><label class="fl">Category</label><select class="fi" id="nc"><option value="hardware" selected>Hardware</option><option value="fabric">Fabric</option><option value="print">Print Consumable</option></select></div>
+      <div><label class="fl">Unit</label><select class="fi" id="nu">${['sqft','ft','pcs','mtr','pairs','packs','rolls','kg'].map(u=>`<option>${u}</option>`).join('')}</select></div>
+    </div>
+    <div class="fg g3">
+      <div><label class="fl">Opening Qty</label><input class="fi ye" id="nq" type="number" placeholder="0"/></div>
+      <div><label class="fl">Reorder At</label><input class="fi" id="nr" type="number" placeholder="0"/></div>
+      <div><label class="fl">Cost/Unit ₹</label><input class="fi" id="ncost" type="number" step="0.01" placeholder="0"/></div>
+    </div>
+    <button class="btn btn-green btn-full" onclick="doAddMat()">Add Material</button>
+  </div>`);
+}
+function doAddMat(){
+  const name=document.getElementById('nn').value.trim();
+  if(!name){toast('Enter a name','e');return;}
+  S.mats.push({id:'c_'+uid(),name,cat:document.getElementById('nc').value,unit:document.getElementById('nu').value,qty:parseFloat(document.getElementById('nq').value)||0,reorder:parseFloat(document.getElementById('nr').value)||0,cost:parseFloat(document.getElementById('ncost').value)||0});
+  saveS();closeMo();toast('Material added!');go('stock');
+}
+
+// ══════════════════════════════════════════
+// MATERIALS & RECIPES
+// ══════════════════════════════════════════
+function pMaterials(){
+  if(!recT||!S.bts.includes(recT))recT=S.bts[0]||'';
+  return`
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+  <div style="font-size:13px;color:var(--muted)">Edit materials, blind types and formulas</div>
+  <div style="display:flex;gap:8px">
+    <button class="btn btn-ghost btn-sm" onclick="openAddMat()">+ Material</button>
+    <button class="btn btn-blue btn-sm" onclick="openAddBT()">+ Blind Type</button>
+  </div>
+</div>
+<div class="itabs">
+  <button class="itab on" id="itab-ml" onclick="switchMT('list',this)">📋 Materials</button>
+  <button class="itab" id="itab-rec" onclick="switchMT('rec',this)">⚙️ Recipes</button>
+</div>
+<div id="mt-c">${rML()}</div>`;
+}
+function switchMT(t,btn){btn.parentElement.querySelectorAll('.itab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');document.getElementById('mt-c').innerHTML=t==='list'?rML():rRec();}
+function rML(){return`<div class="tw"><table>
+  <thead><tr><th>Material</th><th>Category</th><th>Unit</th><th>Qty</th><th>Reorder At</th><th>Cost ₹</th><th></th></tr></thead>
+  <tbody>${S.mats.map(m=>`<tr>
+    <td style="font-weight:600">${m.name}</td>
+    <td><span class="badge ${m.cat==='fabric'?'bp':'bb'}">${m.cat}</span></td>
+    <td class="mono">${m.unit}</td><td style="font-weight:700" class="mono">${m.qty}</td>
+    <td class="mono">${m.reorder||'—'}</td><td class="mono">₹${m.cost}</td>
+    <td><button class="btn btn-ghost btn-sm" onclick="openMatEdit('${m.id}')">✏️</button></td>
+  </tr>`).join('')}</tbody></table></div>`;}
+
+function rRec(){
+  if(!recT||!S.bts.includes(recT))recT=S.bts[0]||'';
+  return`
+  <div class="alert aw" style="margin-bottom:12px"><span>⚙️</span><div style="font-size:12px">These control how much stock is deducted per order. <b>Yellow values are editable.</b></div></div>
+  <div class="itabs" id="bt-tabs">${S.bts.map((t,idx)=>`<button class="itab ${recT===t?'on':''}" data-idx="${idx}" onclick="switchBT(this)">${t}</button>`).join('')}</div>
+  <div id="rt-c">${rRT(recT)}</div>`;
+}
+function switchBT(btn){const idx=parseInt(btn.getAttribute('data-idx'));recT=S.bts[idx]||S.bts[0]||'';document.querySelectorAll('#bt-tabs .itab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');document.getElementById('rt-c').innerHTML=rRT(recT);}
+function rRT(type){
+  if(!type)return'<div class="empty"><p>No blind types. Add one first.</p></div>';
+  const rec=S.rec[type]||[];
+  // Store current type in a safe way for onclick — use index instead of the string
+  const typeIdx=S.bts.indexOf(type);
+  return`<div class="card">
+    <div class="ch">
+      <div class="ct">Recipe: ${type}</div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost btn-sm" onclick="openRenameBT(${typeIdx})">✏️ Rename</button>
+        <button class="btn btn-blue btn-sm" onclick="addR()">+ Row</button>
+        <button class="btn btn-red btn-sm" onclick="delBT()">Delete Type</button>
+      </div>
+    </div>
+    <div>
+      <div style="display:grid;grid-template-columns:1fr 140px 85px 85px 40px;gap:7px;padding:8px 16px;background:#f8fafc;border-bottom:1px solid var(--line);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)">
+        <div>Material</div><div>Formula</div><div>Value ✏️</div><div>Extra</div><div></div>
+      </div>
+      ${rec.map((r,i)=>{const nm=r.isFab?'[Selected Fabric]':(gm(r.matId)?gm(r.matId).name:r.matId);return`
+      <div style="display:grid;grid-template-columns:1fr 140px 85px 85px 40px;gap:7px;padding:8px 16px;align-items:center;border-bottom:1px solid #f1f5f9">
+        <div style="font-size:12px;font-weight:600">${nm}${r.isFab?`<span style="font-size:9px;background:var(--blue-l);color:var(--blue);padding:1px 5px;border-radius:4px;margin-left:4px">fabric</span>`:''}</div>
+        <select class="fi" style="padding:4px 7px;font-size:11px" onchange="updR(${i},'type',this.value)">
+          ${['perSqft','perWidth','perHeight','perBlind'].map(k=>`<option value="${k}" ${r.type===k?'selected':''}>${k}</option>`).join('')}
+        </select>
+        <input class="fi ye" style="padding:4px 7px;font-size:13px;font-weight:800;text-align:center;font-family:'DM Mono',monospace" type="number" step="0.01" value="${r.value}" oninput="updR(${i},'value',parseFloat(this.value)||0)"/>
+        <input class="fi" style="padding:4px 7px;font-size:12px;text-align:center;font-family:'DM Mono',monospace" type="number" step="0.1" placeholder="0" value="${r.extra||''}" oninput="updR(${i},'extra',parseFloat(this.value)||0)"/>
+        <button class="btn btn-red btn-sm" style="padding:4px 8px" onclick="delR(${i})">✕</button>
+      </div>`}).join('')}
+      <div style="padding:10px 16px;font-size:11px;color:var(--muted);background:#f8fafc;border-top:1px solid var(--line)">
+        <b>perSqft</b>: ×W×H &nbsp;·&nbsp; <b>perWidth</b>: ×Width &nbsp;·&nbsp; <b>perHeight</b>: ×Height+extra &nbsp;·&nbsp; <b>perBlind</b>: flat per blind
+      </div>
+    </div>
+  </div>`;
+}
+function updR(i,k,v){if(!recT||!S.rec[recT])return;S.rec[recT][i][k]=v;saveS();}
+function addR(){
+  if(!recT||!S.rec[recT])recT=S.bts[0]||'';
+  if(!recT||!S.rec[recT]){toast('Select a blind type first','e');return;}
+  const already=new Set((S.rec[recT]||[]).filter(r=>!r.isFab).map(r=>r.matId));
+  function renderList(filter){
+    const q=(filter||'').toLowerCase();
+    const fabs=S.mats.filter(m=>m.cat==='fabric');
+    const hw=S.mats.filter(m=>m.cat!=='fabric');
+    function row(m){
+      const inUse=already.has(m.id);
+      const ic=m.cat==='fabric'?'🧵':'🔩';
+      const bg=m.cat==='fabric'?'var(--purple-l)':'var(--blue-l)';
+      if(q&&!m.name.toLowerCase().includes(q))return'';
+      return`<button class="mp-item ${inUse?'sel':''}" onclick="pickMat('${m.id}')" data-id="${m.id}">
+        <div class="mp-ic" style="background:${bg}">${ic}</div>
+        <div style="flex:1;text-align:left">
+          <div class="mp-nm">${m.name}${inUse?` <span style="font-size:9px;background:var(--green-l);color:var(--green);padding:1px 6px;border-radius:4px;margin-left:4px">already in recipe</span>`:''}</div>
+          <div class="mp-meta">${m.qty} ${m.unit} in stock · ₹${m.cost}/${m.unit}</div>
+        </div>
+        <div style="font-size:18px;color:${inUse?'var(--green)':'var(--line)'};font-weight:700">${inUse?'✓':'+'}</div>
+      </button>`;
+    }
+    return`
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:4px 0 6px;padding:0 2px">🧵 Fabrics</div>
+      ${fabs.map(row).join('')||'<div style="font-size:12px;color:var(--muted);padding:6px 4px">No fabrics found</div>'}
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:12px 0 6px;padding:0 2px">🔩 Hardware & Components</div>
+      ${hw.map(row).join('')||'<div style="font-size:12px;color:var(--muted);padding:6px 4px">No hardware found</div>'}`;
+  }
+  openMo(`Add Material to: ${recT}`,`
+    <input class="mp-search" id="mp-q" placeholder="Search materials..." oninput="document.getElementById('mp-list').innerHTML=mpRenderList(this.value)" autocomplete="off"/>
+    <div class="mp-list" id="mp-list">${renderList('')}</div>
+  `);
+  // store render fn on window so modal can call it
+  window._mpRender=renderList;
+  window._mpRecT=recT;
+}
+function mpRenderList(q){return window._mpRender?window._mpRender(q):'';}
+function pickMat(id){
+  const t=window._mpRecT||recT;
+  if(!t||!S.rec[t])return;
+  const m=gm(id);if(!m)return;
+  // If already in recipe, don't add duplicate — just show toast
+  const exists=S.rec[t].find(r=>!r.isFab&&r.matId===id);
+  if(exists){toast(`${m.name} is already in this recipe`,'i');return;}
+  // Choose sensible default formula based on category/unit
+  let type='perBlind',value=1,extra=0;
+  if(m.cat==='fabric'){type='perSqft';value=1.05;}
+  else if(m.unit==='ft'){type='perWidth';value=1;}
+  else if(m.unit==='mtr'){type='perHeight';value=1;extra=0.5;}
+  S.rec[t].push({matId:id,type,value,extra:extra||undefined,isFab:false});
+  saveS();
+  closeMo();
+  recT=t;
+  const el=document.getElementById('rt-c');
+  if(el)el.innerHTML=rRT(t);
+  toast(`${m.name} added to recipe ✓`);
+}
+function delR(i){if(!recT||!S.rec[recT])return;S.rec[recT].splice(i,1);saveS();const el=document.getElementById('rt-c');if(el)el.innerHTML=rRT(recT);}
+function delBT(){const t=recT;if(!t)return;if(!confirm(`Delete blind type "${t}"? This cannot be undone.`))return;S.bts=S.bts.filter(x=>x!==t);delete S.rec[t];saveS();recT=S.bts[0]||'';go('materials');}
+
+function openRenameBT(typeIdx){
+  const type=S.bts[typeIdx];
+  if(!type){toast('Blind type not found','e');return;}
+  openMo('Rename Blind Type',`
+  <div class="fg" style="gap:12px">
+    <div style="background:#f8fafc;border-radius:9px;padding:10px 13px;font-size:12px;color:var(--muted)">Current name: <b style="color:var(--ink)" id="rbt-current"></b></div>
+    <div><label class="fl">New Name</label><input class="fi" id="rbt-name" style="font-weight:700;font-size:15px"/></div>
+    <div class="alert aw"><span>ℹ️</span><div style="font-size:12px">Orders already placed keep the old name. Only future orders use the new name.</div></div>
+    <button class="btn btn-blue btn-full btn-xl" onclick="doRenameBT()">Save New Name</button>
+  </div>`);
+  // Set values after modal is in the DOM — no special char issues
+  document.getElementById('rbt-current').textContent=type;
+  document.getElementById('rbt-name').value=type;
+  document.getElementById('modal').dataset.renameFrom=type;
+  document.getElementById('rbt-name').select();
+  document.getElementById('rbt-name').focus();
+}
+
+function doRenameBT(){
+  const oldName=document.getElementById('modal').dataset.renameFrom||'';
+  const newName=(document.getElementById('rbt-name').value||'').trim();
+  if(!newName){toast('Enter a name','e');return;}
+  if(newName===oldName){closeMo();return;}
+  if(S.bts.includes(newName)){toast('That name already exists','e');return;}
+
+  // Update state
+  S.bts=S.bts.map(b=>b===oldName?newName:b);
+  S.rec[newName]=S.rec[oldName]||[];
+  delete S.rec[oldName];
+  recT=newName;
+  saveS();
+  closeMo();
+  toast(`✅ Renamed to "${newName}"`);
+
+  // Re-render in place — update TAB to materials so rPage works, then force recipes sub-tab
+  TAB='materials';
+  rNav();
+
+  // Directly rebuild the materials page content showing the recipes sub-tab
+  const el=document.getElementById('content');
+  if(el){
+    el.innerHTML=pMaterials();
+    // pMaterials renders the itabs — now click the recipes tab
+    const recBtn=document.getElementById('itab-rec');
+    if(recBtn)switchMT('rec',recBtn);
+  }
+}
+function openAddBT(){
+  openMo('Add Blind Type',`
+  <div class="fg" style="gap:12px">
+    <div><label class="fl">Blind Type Name</label><input class="fi" id="bt-name" placeholder="e.g. Motorised Roller, Shangri-La Blind"/></div>
+    <div class="alert aw"><span>ℹ️</span><div style="font-size:12px">A new recipe will be created with default formulas. You can edit it immediately after adding.</div></div>
+    <button class="btn btn-green btn-full" onclick="doAddBT()">Add Blind Type</button>
+  </div>`);
+}
+function doAddBT(){
+  const name=document.getElementById('bt-name').value.trim();
+  if(!name){toast('Enter a name','e');return;}
+  if(S.bts.includes(name)){toast('Already exists','e');return;}
+  S.bts.push(name);
+  const base=[{matId:"fab_white",type:"perSqft",value:1.05,isFab:true},{matId:"alum_pipe",type:"perWidth",value:1},{matId:"headrail",type:"perWidth",value:1},{matId:"bottomrail",type:"perWidth",value:1},{matId:"spring",type:"perBlind",value:1},{matId:"bracket",type:"perBlind",value:2},{matId:"screw",type:"perBlind",value:1}];
+  S.rec[name]=JSON.parse(JSON.stringify(base));
+  saveS();closeMo();toast('Blind type added!');recT=name;go('materials');
+}
+
+// ══════════════════════════════════════════
+// ORDER HISTORY
+// ══════════════════════════════════════════
+function filterOrders(){rPage();}
+function pOrders(){
+  const ords=[...S.orders].reverse();
+  const rev=S.orders.reduce((s,o)=>s+(o.sell||0),0);
+  return`
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:10px">
+  <div style="font-size:13px;color:var(--muted)">${ords.length} orders${showFin()?` · Revenue: <b>${cur(rev)}</b>`:''}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <select class="fi" id="ord-period" style="width:auto;padding:5px 10px;font-size:12px;font-weight:600;border-color:var(--blue)" onchange="rPage()">
+      <option value="">All Time</option>
+      <option value="today">Today</option>
+      <option value="week">This Week</option>
+      <option value="month">This Month</option>
+      <option value="year">This Year</option>
+    </select>
+    <input class="fi" id="jc-search" placeholder="🔍 Search customer / job card..." style="width:210px;padding:5px 10px;font-size:12px" oninput="rPage()"/>
+    <select class="fi" id="ord-filter" style="width:auto;padding:5px 10px;font-size:12px" onchange="rPage()">
+      <option value="">All Statuses</option>
+      ${ORD_ST.map(s=>`<option>${s}</option>`).join('')}
+    </select>
+  </div>
+</div>
+${(()=>{
+  const period=(document.getElementById('ord-period')||{}).value||'';
+  const sf=(document.getElementById('ord-filter')||{}).value||'';
+  const jc=((document.getElementById('jc-search')||{}).value||'').toLowerCase().trim();
+  const now=new Date(); const today=now.toDateString();
+  const weekAgo=new Date(now-7*86400000);
+  const monthStart=new Date(now.getFullYear(),now.getMonth(),1);
+  const yearStart=new Date(now.getFullYear(),0,1);
+  const filtered=ords.filter(o=>{
+    if(sf&&o.status!==sf)return false;
+    if(jc&&!(o.jobCard||'').toLowerCase().includes(jc)&&!(o.customer||'').toLowerCase().includes(jc))return false;
+    if(period){
+      const ots=o.ts||0;
+      if(period==='today'&&new Date(ots).toDateString()!==today)return false;
+      if(period==='week'&&ots<weekAgo.getTime())return false;
+      if(period==='month'&&ots<monthStart.getTime())return false;
+      if(period==='year'&&ots<yearStart.getTime())return false;
+    }
+    return true;
+  });
+  const periodRev=filtered.reduce((s,o)=>s+(o.sell||0),0);
+  return`
+${period?`<div style="display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap">
+  <div class="kc bl" style="flex:1;min-width:120px;padding:12px 16px"><div style="font-size:11px;color:var(--muted)">Orders</div><div style="font-size:24px;font-weight:900;color:var(--blue)">${filtered.length}</div></div>
+  ${showFin()?`<div class="kc gr" style="flex:1;min-width:120px;padding:12px 16px"><div style="font-size:11px;color:var(--muted)">Revenue</div><div style="font-size:20px;font-weight:900;color:var(--green)">${cur(periodRev)}</div></div>`:''}
+</div>`:''}
+${filtered.length===0?`<div class="card cp empty"><div class="empty-ic">🗂️</div><p>No orders in this period</p></div>`:`
+<div class="tw"><table>
+  <thead><tr><th>Job Card</th><th>Date</th><th>Customer</th><th>Items</th><th>Status</th><th>Dispatch</th><th>Made By</th><th>Approved By</th>${showFin()?'<th>Revenue</th>':''}<th>Notes</th><th></th></tr></thead>
+  <tbody>
+  ${filtered.map(o=>{
+    const items=o.items||[{bt:o.bt,fab:o.fabric,w:o.w,h:o.h,wUnit:'mtr',hUnit:'mtr'}];
+    const itemSummary=items.length===1
+      ?`${items[0].bt} · ${items[0].w}${items[0].wUnit||'mtr'}×${items[0].h}${items[0].hUnit||'mtr'}`
+      :`${items.length} blinds`;
+    return`<tr>
+    <td style="font-family:'DM Mono',monospace;font-weight:800;font-size:12px;color:var(--blue);white-space:nowrap">${o.jobCard||'—'}</td>
+    <td style="color:var(--muted);font-family:'DM Mono',monospace;font-size:11px;white-space:nowrap">${o.date}<br><span style="font-size:10px">${o.time||''}</span></td>
+    <td style="font-weight:600;font-size:12px">${o.customer||'—'}</td>
+    <td style="font-size:11px;max-width:200px">
+      ${items.length>1?`<span class="badge st-ip" style="margin-bottom:4px;display:inline-block">${items.length} items</span><br>`:''}
+      ${items.map((it,i)=>`<div style="white-space:nowrap">${items.length>1?`<b>#${i+1}</b> `:''}${it.bt} · <span style="font-family:'DM Mono',monospace">${it.w}${it.wUnit||'mtr'}×${it.h}${it.hUnit||'mtr'}</span></div>`).join('')}
+    </td>
+    <td><span class="badge ${ST_CLS[o.status]||'st-p'}">${o.status||'Pending'}</span></td>
+    <td style="font-size:11px;color:var(--muted)">${o.dispatchThrough||'—'}</td>
+    <td style="font-size:11px;font-weight:600;color:var(--ink)">${o.madeBy||'—'}</td>
+    <td style="font-size:11px;color:var(--muted)">${o.approvedBy||'—'}</td>
+    ${showFin()?`<td style="font-weight:700;font-size:12px">${o.sell?cur(o.sell):'—'}</td>`:''}
+    <td style="color:var(--muted);font-size:11px;max-width:120px">${o.notes||'—'}</td>
+    <td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" onclick="openOrdEdit('${o.id}')">✏️</button> <button class="btn btn-ghost btn-sm" onclick="previewJC('${o.id}')" title="Job Card">🔖</button></td>
+  </tr>`;}).join('')}
+  </tbody>
+</table></div>`}`;
+})()}`;
+}
+
+function openOrdEdit(id){
+  const o=S.orders.find(x=>x.id===id);if(!o)return;
+  const items=o.items||[{bt:o.bt,fab:o.fabric,w:o.w,h:o.h}];
+  openMo('Update Order',`
+  <div style="margin-bottom:14px">
+    <div style="font-weight:700;font-size:14px">${o.customer}</div>
+    <div style="color:var(--muted);font-size:12px;margin-top:2px">${items.length} blind${items.length>1?'s':''} · ${o.date}</div>
+  </div>
+  <div class="fg" style="gap:11px">
+    <div class="fg g2">
+      <div><label class="fl">🔖 Job Card No</label><input class="fi" id="ejc" value="${o.jobCard||''}" placeholder="e.g. JC-001" style="font-family:'DM Mono',monospace;font-weight:700"/></div>
+      <div><label class="fl">Status</label>
+        <select class="fi" id="es" style="font-size:14px;font-weight:600">
+          ${ORD_ST.map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="fg g2">
+      <div><label class="fl">🔨 Made By</label><input class="fi" id="emb" value="${o.madeBy||''}" placeholder="Worker who made this blind"/></div>
+      <div><label class="fl">Approved By</label><input class="fi" id="eab" value="${o.approvedBy||''}"/></div>
+    </div>
+    <div><label class="fl">🚚 Dispatch Through</label><input class="fi" id="edt" value="${o.dispatchThrough||''}" placeholder="e.g. Self, Courier"/></div>
+    <div><label class="fl">Notes</label><input class="fi" id="en2" value="${o.notes||''}"/></div>
+    ${showFin()?`<div><label class="fl">Selling Price ₹</label><input class="fi" id="esell" type="number" value="${o.sell||0}"/></div>`:''}
+    <button class="btn btn-blue btn-full" onclick="doOrdEdit('${id}')">Save Changes</button>
+  </div>`);
+}
+function previewJC(id){
+  const o=S.orders.find(x=>x.id===id);if(!o)return;
+  const items=o.items||[{bt:o.bt,fab:o.fabric,w:o.w,h:o.h}];
+  const stCol={'Pending':'#f59e0b','In Production':'#3b82f6','Ready for Delivery':'#8b5cf6','Completed':'#10b981','Cancelled':'#ef4444'};
+  const col=stCol[o.status]||'#6b7280';
+  const totalSqm=r2(items.reduce((s,it)=>s+(parseFloat(it.w)||0)*(parseFloat(it.h)||0),0));
+  openMo('🔖 Job Card Preview',`
+  <div id="jc-print-area" style="font-family:'DM Sans',sans-serif">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;padding-bottom:14px;border-bottom:2px solid #e5e7eb">
+      <div>
+        <div style="font-size:22px;font-weight:900;letter-spacing:-.5px;color:#111">Parker Window Blinds</div>
+        <div style="font-size:11px;color:#6b7280;margin-top:2px">Job Card / Work Order</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:20px;font-weight:900;color:#2563eb;font-family:'DM Mono',monospace">${o.jobCard||'—'}</div>
+        <div style="font-size:10px;color:#6b7280;margin-top:2px">${o.date} ${o.time||''}</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px">
+      <div style="background:#f8fafc;border-radius:10px;padding:12px">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#6b7280;margin-bottom:4px">Customer</div>
+        <div style="font-size:15px;font-weight:700;color:#111">${o.customer||'—'}</div>
+      </div>
+      <div style="background:#f8fafc;border-radius:10px;padding:12px">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#6b7280;margin-bottom:4px">Status</div>
+        <div style="font-size:13px;font-weight:700;color:${col}">${o.status||'Pending'}</div>
+      </div>
+      <div style="background:#f8fafc;border-radius:10px;padding:12px">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#6b7280;margin-bottom:4px">Dispatch Via</div>
+        <div style="font-size:13px;font-weight:600;color:#111">${o.dispatchThrough||'—'}</div>
+      </div>
+    </div>
+    <div style="background:#f0f4ff;border:1.5px solid #c7d7fe;border-radius:10px;padding:14px;margin-bottom:14px">
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#4338ca;margin-bottom:10px">Blind Specifications — ${items.length} item${items.length>1?'s':''} · Total ${totalSqm} m²</div>
+      <table style="width:100%;border-collapse:collapse;font-size:12px">
+        <thead><tr style="border-bottom:1.5px solid #c7d7fe">
+          <th style="text-align:left;padding:4px 6px;color:#4338ca;font-size:10px">#</th>
+          <th style="text-align:left;padding:4px 6px;color:#4338ca;font-size:10px">Type</th>
+          <th style="text-align:left;padding:4px 6px;color:#4338ca;font-size:10px">Fabric</th>
+          <th style="text-align:center;padding:4px 6px;color:#4338ca;font-size:10px">W (m)</th>
+          <th style="text-align:center;padding:4px 6px;color:#4338ca;font-size:10px">H (m)</th>
+          <th style="text-align:center;padding:4px 6px;color:#4338ca;font-size:10px">m²</th>
+          <th style="text-align:left;padding:4px 6px;color:#4338ca;font-size:10px">Notes</th>
+        </tr></thead>
+        <tbody>
+          ${items.map((it,i)=>{
+            const fabN=(S.mats.find(m=>m.id===it.fab)||{name:it.fab||'—'}).name.replace('Fabric – ','').replace('Fabric-','');
+            const sqm=r2((parseFloat(it.w)||0)*(parseFloat(it.h)||0));
+            return`<tr style="border-bottom:1px solid #e5e7eb">
+              <td style="padding:5px 6px;font-weight:700;color:#4338ca">${i+1}</td>
+              <td style="padding:5px 6px;font-weight:600">${it.bt}</td>
+              <td style="padding:5px 6px;color:#374151">${fabN}</td>
+              <td style="padding:5px 6px;text-align:center;font-family:'DM Mono',monospace;font-weight:700">${it.w||'—'}</td>
+              <td style="padding:5px 6px;text-align:center;font-family:'DM Mono',monospace;font-weight:700">${it.h||'—'}</td>
+              <td style="padding:5px 6px;text-align:center;font-family:'DM Mono',monospace">${sqm}</td>
+              <td style="padding:5px 6px;color:#6b7280;font-size:11px">${it.notes||''}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px">
+      <div style="background:#f8fafc;border-radius:10px;padding:12px">
+        <div style="font-size:10px;color:#6b7280;margin-bottom:2px">Made By</div>
+        <div style="font-weight:700;font-size:13px;color:#111">${o.madeBy||'—'}</div>
+      </div>
+      <div style="background:#f8fafc;border-radius:10px;padding:12px">
+        <div style="font-size:10px;color:#6b7280;margin-bottom:2px">Approved By</div>
+        <div style="font-weight:600;font-size:13px">${o.approvedBy||'—'}</div>
+      </div>
+      <div style="background:#f8fafc;border-radius:10px;padding:12px">
+        <div style="font-size:10px;color:#6b7280;margin-bottom:2px">Created By</div>
+        <div style="font-weight:600;font-size:13px">${o.createdBy||'—'}</div>
+      </div>
+    </div>
+    ${o.notes?`<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px;margin-bottom:14px">
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#92400e;margin-bottom:4px">Notes</div>
+      <div style="font-size:13px;color:#78350f">${o.notes}</div>
+    </div>`:''}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;padding-top:14px;border-top:1px dashed #e5e7eb">
+      <div style="border:1px dashed #d1d5db;border-radius:8px;padding:10px;text-align:center">
+        <div style="font-size:10px;color:#9ca3af;margin-bottom:20px">Received By</div>
+        <div style="border-top:1px solid #d1d5db;font-size:10px;color:#9ca3af;padding-top:4px">Signature & Date</div>
+      </div>
+      <div style="border:1px dashed #d1d5db;border-radius:8px;padding:10px;text-align:center">
+        <div style="font-size:10px;color:#9ca3af;margin-bottom:20px">QC Check</div>
+        <div style="border-top:1px solid #d1d5db;font-size:10px;color:#9ca3af;padding-top:4px">Signature & Date</div>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:16px">
+    <button class="btn btn-blue btn-full" onclick="printJC()">🖨️ Print Job Card</button>
+    <button class="btn btn-ghost" onclick="closeMo()" style="flex-shrink:0;padding:0 18px">Close</button>
+  </div>`);
+}
+
+function printJC(){
+  const el=document.getElementById('jc-print-area');
+  if(!el)return;
+  const w=window.open('','_blank','width=700,height=900');
+  w.document.write(`<!DOCTYPE html><html><head><title>Job Card</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700;900&family=DM+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'DM Sans',sans-serif;padding:28px;color:#111;max-width:680px;margin:0 auto}@media print{body{padding:14px}}</style>
+  </head><body>${el.innerHTML}<script>window.onload=()=>{window.print();}<\/script></body></html>`);
+  w.document.close();
+}
+
+function doOrdEdit(id){
+  S.orders=S.orders.map(o=>o.id===id?{...o,
+    jobCard:document.getElementById('ejc').value.trim(),
+    madeBy:document.getElementById('emb').value.trim(),
+    status:document.getElementById('es').value,
+    approvedBy:document.getElementById('eab').value,
+    dispatchThrough:(document.getElementById('edt')||{}).value||o.dispatchThrough||'',
+    notes:document.getElementById('en2').value,
+    sell:showFin()?parseFloat(document.getElementById('esell').value)||o.sell||0:o.sell
+  }:o);
+  saveS();closeMo();toast('Order updated!');go('orders');
+}
+
+// ══════════════════════════════════════════
+// PURCHASE LOG
+// ══════════════════════════════════════════
+function pPurchases(){
+  const allRs=[...S.stocks].reverse();
+  const allTs=S.stocks.reduce((s,r)=>s+(r.cost||0),0);
+  return`
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+  <div><span style="font-size:12px;color:var(--muted)">Total Spend: </span><span style="font-size:18px;font-weight:800">${cur(allTs)}</span></div>
+  <select class="fi" id="pur-period" style="width:auto;padding:5px 10px;font-size:12px;font-weight:600;border-color:var(--blue)" onchange="rPage()">
+    <option value="">All Time</option>
+    <option value="today">Today</option>
+    <option value="week">This Week</option>
+    <option value="month">This Month</option>
+    <option value="year">This Year</option>
+  </select>
+</div>
+${(()=>{
+  const period=(document.getElementById('pur-period')||{}).value||'';
+  const now=new Date();const today=now.toDateString();
+  const weekAgo=new Date(now-7*86400000);
+  const monthStart=new Date(now.getFullYear(),now.getMonth(),1);
+  const yearStart=new Date(now.getFullYear(),0,1);
+  const rs=period?allRs.filter(r=>{
+    const t=r.ts||0;
+    if(period==='today')return new Date(t).toDateString()===today;
+    if(period==='week')return t>=weekAgo.getTime();
+    if(period==='month')return t>=monthStart.getTime();
+    if(period==='year')return t>=yearStart.getTime();
+    return true;
+  }):allRs;
+  const ts=rs.reduce((s,r)=>s+(r.cost||0),0);
+  return`
+${period?`<div style="display:flex;gap:12px;margin-bottom:12px">
+  <div class="kc am" style="flex:1;padding:12px 16px"><div style="font-size:11px;color:var(--muted)">Purchases</div><div style="font-size:24px;font-weight:900;color:var(--amber)">${rs.length}</div></div>
+  <div class="kc rd" style="flex:1;padding:12px 16px"><div style="font-size:11px;color:var(--muted)">Spend</div><div style="font-size:20px;font-weight:900;color:var(--red)">${cur(ts)}</div></div>
+</div>`:''}
+${rs.length===0?`<div class="card cp empty"><div class="empty-ic">🧾</div><p>No purchases in this period</p></div>`:`
+<div class="tw"><table>
+  <thead><tr><th>Date</th><th>Material</th><th>Qty</th><th>Roll Dims</th><th>Cost ₹</th><th>Supplier</th><th>Invoice</th><th>Checked By</th><th>Notes</th></tr></thead>
+  <tbody>
+  ${rs.map(r=>`<tr>
+    <td style="color:var(--muted);font-family:'DM Mono',monospace;font-size:11px;white-space:nowrap">${r.date}</td>
+    <td style="font-weight:600;font-size:12px">${r.matName}</td>
+    <td style="font-weight:700;color:var(--green);font-family:'DM Mono',monospace">+${r.qty} ${r.unit}</td>
+    <td style="font-size:11px;color:var(--muted);font-family:'DM Mono',monospace">${r.rollW?`${r.rollW}m × ${r.rollH}m`:'—'}</td>
+    <td style="font-weight:700;font-size:12px">${r.cost?cur(r.cost):'—'}</td>
+    <td style="font-size:12px">${r.supplier||'—'}</td>
+    <td style="color:var(--muted);font-family:'DM Mono',monospace;font-size:11px">${r.inv||'—'}</td>
+    <td style="font-size:11px;color:var(--muted)">${r.checkedBy||'—'}</td>
+    <td style="color:var(--muted);font-size:11px">${r.notes||'—'}</td>
+  </tr>`).join('')}
+  </tbody>
+</table></div>`}`;
+})()}`;
+}
+
+// ══════════════════════════════════════════
+// BLOCKED STOCK ANALYSIS
+// ══════════════════════════════════════════
+function pBlocked(){
+  const now=Date.now();
+  const days60=60*24*60*60*1000;
+  // calc usage per material in last 60 days
+  const usage={};
+  S.orders.forEach(o=>{
+    if(!o.ts||(now-o.ts)>days60)return;
+    Object.entries(o.mats||{}).forEach(([id,qty])=>{usage[id]=(usage[id]||0)+qty;});
+  });
+  const blocked=S.mats.map(m=>({...m,used60:r2(usage[m.id]||0),value:r2(m.qty*m.cost)})).filter(m=>m.qty>0).sort((a,b)=>a.used60-b.used60);
+  const deadStock=blocked.filter(m=>m.used60===0);
+  const lowUsage=blocked.filter(m=>m.used60>0&&m.used60<m.qty*0.1);
+  const deadVal=deadStock.reduce((s,m)=>s+m.value,0);
+  // Revenue by blind type
+  const btData={};
+  S.orders.forEach(o=>{
+    if(!btData[o.bt])btData[o.bt]={orders:0,rev:0,qty:0};
+    btData[o.bt].orders++;btData[o.bt].rev+=(o.sell||0);btData[o.bt].qty+=o.qty;
+  });
+  const btArr=Object.entries(btData).sort((a,b)=>b[1].rev-a[1].rev);
+  const totalRev=S.orders.reduce((s,o)=>s+(o.sell||0),0);
+  // Revenue by fabric
+  const fabData={};
+  S.orders.forEach(o=>{
+    const m=gm(o.fabric);if(!m)return;
+    const n=m.name.replace('Fabric – ','').replace('Fabric-','');
+    if(!fabData[n])fabData[n]={orders:0,rev:0};
+    fabData[n].orders++;fabData[n].rev+=(o.sell||0);
+  });
+  const fabArr=Object.entries(fabData).sort((a,b)=>b[1].rev-a[1].rev);
+
+  return`
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px">
+  <div class="kc rd"><div class="ke">💀</div><div class="kl">Dead Stock Items</div><div class="kv" style="color:var(--red)">${deadStock.length}</div><div class="ks">No usage in 60 days</div></div>
+  <div class="kc am"><div class="ke">💰</div><div class="kl">Dead Stock Value</div><div class="kv" style="color:var(--amber)">${cur(deadVal)}</div><div class="ks">Capital tied up</div></div>
+</div>
+
+<div class="itabs">
+  <button class="itab on" onclick="switchBST('dead',this)">💀 Dead Stock (${deadStock.length})</button>
+  <button class="itab" onclick="switchBST('low',this)">📉 Low Usage (${lowUsage.length})</button>
+  <button class="itab" onclick="switchBST('btrev',this)">🏆 Revenue by Blind Type</button>
+  <button class="itab" onclick="switchBST('fabrev',this)">🧵 Revenue by Fabric</button>
+</div>
+<div id="bst-c">${rBSTDead(deadStock)}</div>`;
+}
+
+function switchBST(t,btn){
+  document.querySelectorAll('.itabs .itab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  const now=Date.now(),days60=60*24*60*60*1000;
+  const usage={};
+  S.orders.forEach(o=>{if(!o.ts||(now-o.ts)>days60)return;Object.entries(o.mats||{}).forEach(([id,qty])=>{usage[id]=(usage[id]||0)+qty;});});
+  const all=S.mats.map(m=>({...m,used60:r2(usage[m.id]||0),value:r2(m.qty*m.cost)})).filter(m=>m.qty>0).sort((a,b)=>a.used60-b.used60);
+  if(t==='dead')document.getElementById('bst-c').innerHTML=rBSTDead(all.filter(m=>m.used60===0));
+  else if(t==='low')document.getElementById('bst-c').innerHTML=rBSTLow(all.filter(m=>m.used60>0&&m.used60<m.qty*0.1));
+  else if(t==='btrev')document.getElementById('bst-c').innerHTML=rBTRev();
+  else if(t==='fabrev')document.getElementById('bst-c').innerHTML=rFabRev();
+}
+
+function rBSTDead(items){
+  if(items.length===0)return`<div class="card cp empty"><div class="empty-ic">🎉</div><p>No dead stock in the last 60 days!</p></div>`;
+  return`<div class="alert ae"><span>💀</span><div style="font-size:12px">These materials have had <b>zero usage in the last 60 days</b>. Consider returning, selling off, or planning usage.</div></div>
+  <div class="tw"><table>
+    <thead><tr><th>Material</th><th>In Stock</th><th>Unit</th><th>Used (60d)</th><th>Value Tied Up</th><th>Category</th><th>Recommendation</th></tr></thead>
+    <tbody>${items.map(m=>`<tr>
+      <td style="font-weight:600">${m.name}</td>
+      <td style="font-weight:700;font-family:'DM Mono',monospace;color:var(--amber)">${m.qty}</td>
+      <td style="color:var(--muted)">${m.unit}</td>
+      <td style="font-weight:700;color:var(--red);font-family:'DM Mono',monospace">0</td>
+      <td style="font-weight:700">${m.value?cur(m.value):'—'}</td>
+      <td><span class="badge ${m.cat==='fabric'?'bp':'bb'}">${m.cat}</span></td>
+      <td style="font-size:11px;color:var(--red)">⚠️ Review / Clear</td>
+    </tr>`).join('')}</tbody>
+  </table></div>`;
+}
+
+function rBSTLow(items){
+  if(items.length===0)return`<div class="card cp empty"><div class="empty-ic">✅</div><p>No low-usage stock detected</p></div>`;
+  return`<div class="alert aw"><span>📉</span><div style="font-size:12px">These materials have <b>very low usage relative to stock held</b>. You may be over-stocked.</div></div>
+  <div class="tw"><table>
+    <thead><tr><th>Material</th><th>In Stock</th><th>Unit</th><th>Used (60d)</th><th>Usage %</th><th>Value</th></tr></thead>
+    <tbody>${items.map(m=>{const pct=m.qty>0?Math.round(m.used60/m.qty*100):0;return`<tr>
+      <td style="font-weight:600">${m.name}</td>
+      <td style="font-weight:700;font-family:'DM Mono',monospace">${m.qty}</td>
+      <td style="color:var(--muted)">${m.unit}</td>
+      <td style="font-family:'DM Mono',monospace;color:var(--amber)">${m.used60}</td>
+      <td><span class="badge ba">${pct}%</span></td>
+      <td style="font-weight:600">${m.value?cur(m.value):'—'}</td>
+    </tr>`;}).join('')}</tbody>
+  </table></div>`;
+}
+
+function rBTRev(){
+  const btData={};
+  S.orders.forEach(o=>{if(!btData[o.bt])btData[o.bt]={orders:0,rev:0,qty:0};btData[o.bt].orders++;btData[o.bt].rev+=(o.sell||0);btData[o.bt].qty+=o.qty;});
+  const arr=Object.entries(btData).sort((a,b)=>b[1].rev-a[1].rev);
+  const total=arr.reduce((s,[,d])=>s+d.rev,0);
+  if(arr.length===0)return`<div class="card cp empty"><div class="empty-ic">📊</div><p>No orders yet</p></div>`;
+  return`<div class="tw"><table>
+    <thead><tr><th>Blind Type</th><th>Orders</th><th>Total Qty</th><th>Revenue</th><th>Share %</th><th>Avg/Order</th></tr></thead>
+    <tbody>${arr.map(([bt,d],i)=>`<tr>
+      <td style="font-weight:600">${i===0?'🥇 ':''}${bt}</td>
+      <td class="mono" style="font-weight:700">${d.orders}</td>
+      <td class="mono">${d.qty}</td>
+      <td style="font-weight:700">${cur(d.rev)}</td>
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="prog" style="width:80px"><div class="pf" style="width:${total>0?Math.round(d.rev/total*100):0}%;background:var(--blue)"></div></div><span style="font-size:11px;font-weight:700">${total>0?Math.round(d.rev/total*100):0}%</span></div></td>
+      <td class="mono">${d.orders?cur(d.rev/d.orders):'—'}</td>
+    </tr>`).join('')}</tbody>
+  </table></div>`;
+}
+
+function rFabRev(){
+  const fd={};
+  S.orders.forEach(o=>{const m=gm(o.fabric);if(!m)return;const n=m.name.replace('Fabric – ','').replace('Fabric-','');if(!fd[n])fd[n]={orders:0,rev:0};fd[n].orders++;fd[n].rev+=(o.sell||0);});
+  const arr=Object.entries(fd).sort((a,b)=>b[1].rev-a[1].rev);
+  const total=arr.reduce((s,[,d])=>s+d.rev,0);
+  if(arr.length===0)return`<div class="card cp empty"><div class="empty-ic">🧵</div><p>No orders yet</p></div>`;
+  return`<div class="tw"><table>
+    <thead><tr><th>Fabric</th><th>Orders</th><th>Revenue</th><th>Share %</th><th>Avg/Order</th></tr></thead>
+    <tbody>${arr.map(([fab,d],i)=>`<tr>
+      <td style="font-weight:600">${i===0?'🥇 ':''}${fab}</td>
+      <td class="mono" style="font-weight:700">${d.orders}</td>
+      <td style="font-weight:700">${cur(d.rev)}</td>
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="prog" style="width:80px"><div class="pf" style="width:${total>0?Math.round(d.rev/total*100):0}%;background:var(--purple)"></div></div><span style="font-size:11px;font-weight:700">${total>0?Math.round(d.rev/total*100):0}%</span></div></td>
+      <td class="mono">${d.orders?cur(d.rev/d.orders):'—'}</td>
+    </tr>`).join('')}</tbody>
+  </table></div>`;
+}
+
+// ══════════════════════════════════════════
+// SETTINGS
+// ══════════════════════════════════════════
+function clearAllData(){if(!confirm('This will delete ALL orders, stock and purchase data. Are you sure?'))return;if(!confirm('FINAL WARNING: This cannot be undone. Continue?'))return;S.orders=[];S.stocks=[];S.mats=JSON.parse(JSON.stringify(DEF_MATS));saveS();toast('All data cleared');go('dashboard');}
+
+// ══════════════════════════════════════════
+// EXCEL EXPORT — Professional Dashboard
+// ══════════════════════════════════════════
+function doExport(){
+  const sc=document.createElement('script');
+  sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+  sc.onload=()=>{
+    const X=window.XLSX;
+    const wb=X.utils.book_new();
+    const ts=new Date().toLocaleString('en-IN');
+    const appN='Parker Window Blinds';
+
+    // ── HELPER: style a sheet ──
+    function addSheet(name,rows){X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(rows),name);}
+
+    // ── 1. EXECUTIVE SUMMARY ──
+    const rev=S.orders.reduce((s,o)=>s+(o.sell||0),0);
+    const spend=S.stocks.reduce((s,r)=>s+(r.cost||0),0);
+    const sv=S.mats.reduce((s,m)=>s+m.qty*m.cost,0);
+    const profit=rev-spend;
+    const margin=rev>0?Math.round(profit/rev*100):0;
+    const low=S.mats.filter(m=>m.reorder>0&&m.qty<=m.reorder).length;
+    const pend=S.orders.filter(o=>o.status==='Pending').length;
+    const comp=S.orders.filter(o=>o.status==='Completed').length;
+    const canc=S.orders.filter(o=>o.status==='Cancelled').length;
+    // monthly
+    const mo=monthly(),mk=Object.keys(mo);
+    const thisMRev=mo[mk[mk.length-1]]?.rev||0;
+    const lastMRev=mo[mk[mk.length-2]]?.rev||0;
+    const mGrowth=lastMRev>0?Math.round((thisMRev-lastMRev)/lastMRev*100):0;
+
+    addSheet('📊 Executive Summary',[
+      [appN+' — Business Report'],
+      ['Generated: '+ts],[''],
+      ['KEY FINANCIAL METRICS'],
+      ['Total Revenue',rev,'','Gross Profit',profit],
+      ['Material Spend',spend,'','Profit Margin',margin+'%'],
+      ['Stock Value',sv,'','Revenue Growth (MoM)',mGrowth+'%'],
+      [''],
+      ['ORDER PIPELINE'],
+      ['Total Orders',S.orders.length,'','Pending',pend],
+      ['Completed',comp,'','Cancelled',canc],
+      ['Avg Order Value',S.orders.length?Math.round(rev/S.orders.length):0,'','Restocks',S.stocks.length],
+      [''],
+      ['6-MONTH TREND'],
+      ['Month','Orders','Revenue ₹','Spend ₹','Net'],
+      ...mk.map(k=>[k,mo[k].orders,mo[k].rev,mo[k].spend,mo[k].rev-mo[k].spend]),
+    ]);
+
+    // ── 2. STOCK SNAPSHOT ──
+    addSheet('📦 Stock Snapshot',[
+      [appN+' — Stock Snapshot as of '+ts],[''],
+      ['Material','Category','Unit','In Stock','Reorder Level','Status','Cost/Unit ₹','Stock Value ₹'],
+      ...S.mats.map(m=>[m.name,m.cat,m.unit,m.qty,m.reorder||0,m.reorder>0&&m.qty<=m.reorder?'⚠️ REORDER':'✅ OK',m.cost,r2(m.qty*m.cost)]),
+      ['','','','','','','TOTAL',r2(sv)],
+    ]);
+
+    // ── 3. ORDER HISTORY ──
+    addSheet('📝 Order History',[
+      [appN+' — Order History'],[''],
+      ['Job Card','Date','Time','Customer','Blind Type','Fabric','W (ft)','H (ft)','Qty','Status','Made By','Approved By','Created By','Revenue ₹','Notes'],
+      ...S.orders.map(o=>[o.jobCard||'',o.date,o.time||'',o.customer||'',o.bt,o.fabric,o.w,o.h,o.qty,o.status||'Pending',o.madeBy||'',o.approvedBy||'',o.createdBy||'',o.sell||0,o.notes||'']),
+      ['','','','','','','','','','','TOTAL',rev,''],
+    ]);
+
+    // ── 4. PURCHASE LOG ──
+    addSheet('🛒 Purchase Log',[
+      [appN+' — Purchase Log'],[''],
+      ['Date','Time','Material','Qty','Unit','Total Cost ₹','Supplier','Invoice #','Checked By','Added By','Notes'],
+      ...S.stocks.map(r=>[r.date,r.time||'',r.matName,r.qty,r.unit,r.cost||0,r.supplier||'',r.inv||'',r.checkedBy||'',r.addedBy||'',r.notes||'']),
+      ['','','','','TOTAL',spend,'','','','',''],
+    ]);
+
+    // ── 5. SALES ANALYSIS ──
+    const btData={};S.orders.forEach(o=>{if(!btData[o.bt])btData[o.bt]={orders:0,rev:0,qty:0};btData[o.bt].orders++;btData[o.bt].rev+=(o.sell||0);btData[o.bt].qty+=o.qty;});
+    const btArr=Object.entries(btData).sort((a,b)=>b[1].rev-a[1].rev);
+    const fabData={};S.orders.forEach(o=>{const m=gm(o.fabric);if(!m)return;const n=m.name.replace('Fabric – ','');if(!fabData[n])fabData[n]={orders:0,rev:0};fabData[n].orders++;fabData[n].rev+=(o.sell||0);});
+    const fabArr=Object.entries(fabData).sort((a,b)=>b[1].rev-a[1].rev);
+
+    addSheet('🏆 Sales Analysis',[
+      [appN+' — Sales Analysis'],[''],
+      ['REVENUE BY BLIND TYPE'],
+      ['Blind Type','Orders','Total Qty','Revenue ₹','Share %','Avg/Order ₹'],
+      ...btArr.map(([bt,d])=>[bt,d.orders,d.qty,d.rev,rev>0?Math.round(d.rev/rev*100)+'%':0,d.orders?Math.round(d.rev/d.orders):0]),
+      [''],
+      ['REVENUE BY FABRIC'],
+      ['Fabric','Orders','Revenue ₹','Share %'],
+      ...fabArr.map(([fab,d])=>[fab,d.orders,d.rev,rev>0?Math.round(d.rev/rev*100)+'%':0]),
+    ]);
+
+    // ── 6. BLOCKED STOCK ──
+    const now2=Date.now(),d60=60*24*60*60*1000;
+    const usage2={};S.orders.forEach(o=>{if(!o.ts||(now2-o.ts)>d60)return;Object.entries(o.mats||{}).forEach(([id,q])=>{usage2[id]=(usage2[id]||0)+q;});});
+    const dead=S.mats.filter(m=>m.qty>0&&!(usage2[m.id]>0));
+    addSheet('🔍 Blocked Stock',[
+      [appN+' — Blocked Stock Analysis (60-day window)'],[''],
+      ['Material','Category','Unit','In Stock','Used (60d)','Value Tied Up ₹','Status'],
+      ...dead.map(m=>[m.name,m.cat,m.unit,m.qty,0,r2(m.qty*m.cost),'⚠️ DEAD STOCK']),
+      ...S.mats.filter(m=>m.qty>0&&usage2[m.id]>0&&usage2[m.id]<m.qty*0.1).map(m=>[m.name,m.cat,m.unit,m.qty,r2(usage2[m.id]||0),r2(m.qty*m.cost),'📉 LOW USAGE']),
+    ]);
+
+    const fname=appN.replace(/\s+/g,'_')+'_Report_'+new Date().toLocaleDateString('en-IN').replace(/\//g,'-')+'.xlsx';
+    X.writeFile(wb,fname);
+    toast('Professional Excel report downloaded!');
+  };
+  document.head.appendChild(sc);
+}
+
+// ══════════════════════════════════════════
+// SETTINGS
+// ══════════════════════════════════════════
+function pSettings(){
+  return`
+<div style="max-width:480px;display:flex;flex-direction:column;gap:16px">
+
+  <div class="card cp">
+    <div class="ct" style="margin-bottom:4px">🏢 App Info</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:14px">System information — these are fixed and cannot be changed.</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      ${[['App Name','Parker Window Blinds'],['Owner PIN','••••'],['Version','1.0 — Firebase Sync']].map(([l,v])=>`
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#f8fafc;border-radius:9px;border:1px solid var(--line)">
+        <span style="font-size:12px;color:var(--muted);font-weight:600">${l}</span>
+        <span style="font-size:13px;font-weight:700;font-family:'DM Mono',monospace">${v}</span>
+      </div>`).join('')}
+    </div>
+  </div>
+
+  <div class="card cp">
+    <div class="ct" style="margin-bottom:4px">💾 Data Export</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:14px">Download a full Excel report of all orders, stock and purchases.</div>
+    <button class="btn btn-blue btn-full btn-xl" onclick="doExport()">⬇️ Export Full Excel Report</button>
+  </div>
+
+  <div class="card cp" style="border:1.5px solid #fca5a5">
+    <div class="ct" style="margin-bottom:4px;color:var(--red)">⚠️ Danger Zone</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:14px">Permanently deletes all orders, stock purchases and cut fabric records. Materials list is reset to defaults. <b style="color:var(--red)">This cannot be undone.</b></div>
+    <button class="btn btn-red btn-full" onclick="clearAllData()" style="opacity:.85">🗑️ Clear All Data</button>
+  </div>
+
+  <div class="card cp">
+    <div class="ct" style="margin-bottom:4px">🔄 Sync Status</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:14px">Real-time sync with Firebase. All devices connected to the same database.</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#f8fafc;border-radius:9px;border:1px solid var(--line)">
+      <span style="font-size:12px;color:var(--muted)">Current status</span>
+      <span id="settings-sync-badge" style="font-size:12px;font-weight:700"></span>
+    </div>
+    <button class="btn btn-ghost btn-full" style="margin-top:10px" onclick="forceSyncRetry();rPage()">🔁 Force Re-sync</button>
+  </div>
+
+</div>
+<script>
+(function(){
+  const b=document.getElementById('settings-sync-badge');
+  if(!b)return;
+  const s=window._syncStatus||'connecting';
+  const map={live:'🟢 Synced',saving:'🔄 Saving…',offline:'🔴 Offline',connecting:'⏳ Connecting…'};
+  b.textContent=map[s]||'⏳ Connecting…';
+  b.style.color=s==='live'?'var(--green)':s==='offline'?'var(--red)':'var(--amber)';
+})();
+<\/script>`;
+}
+
+// BOOT
+syncAppName();
+// persist any migrations immediately
+saveS();
+</script>
+</body>
+</html>
